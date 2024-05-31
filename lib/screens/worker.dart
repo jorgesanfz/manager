@@ -58,12 +58,12 @@ class WorkerScreenState extends State<WorkerScreen> {
                 'No workers found'); // Show a message if the workers list is empty
           }
           return Scaffold(
-            appBar: AppBar(
+            /*appBar: AppBar(
               backgroundColor: Theme.of(context).colorScheme.inversePrimary,
               title: Center(
                 child: Text(selectedWorker.name),
               ),
-            ),
+            ),*/
             body: Row(
               children: [
                 Drawer(
