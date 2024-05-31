@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:manager/views/worker_calendar.dart';
 
+import '../views/create_event.dart';
+import '../views/worker_calendar.dart';
 import '../models/worker.dart';
 import '../services/worker_handler.dart';
 
@@ -92,7 +93,13 @@ class WorkerScreenState extends State<WorkerScreen> {
                   child: Builder(
                     builder: (context) => TextButton(
                       onPressed: () {
-                        print('Add new event');
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) =>
+                                CreateEventScreen(worker: selectedWorker),
+                          ),
+                        );
                       },
                       child: const Icon(Icons.add, size: 36),
                     ),
