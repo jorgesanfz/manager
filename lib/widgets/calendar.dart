@@ -1,20 +1,17 @@
 import 'package:calendar_view/calendar_view.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:manager/models/worker.dart';
 
-class Calendar extends StatefulWidget {
-  const Calendar({Key? key, required Worker worker}) : super(key: key);
+class Calendar extends ConsumerWidget {
+  final Worker worker;
+  const Calendar({super.key, required this.worker});
 
   @override
-  _CalendarState createState() => _CalendarState();
-}
-
-class _CalendarState extends State<Calendar> {
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final eventController = ref.watch(eventControllerProvider);
     return CalendarControllerProvider(
-      controller: EventController(),
+      controller: eventController,
       child: ConstrainedBox(
         constraints: BoxConstraints(
           minWidth: 0, // Ensure minWidth is not negative
@@ -36,3 +33,5 @@ class _CalendarState extends State<Calendar> {
     );
   }
 }
+
+final eventControllerProvider = Provider<EventController>((ref) => EventController());

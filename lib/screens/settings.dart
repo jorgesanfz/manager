@@ -11,7 +11,7 @@ class SettingsScreen extends StatelessWidget {
     return ListView(
       children: [
         ListTile(
-          title: Text('Create Worker'),
+          title: const Text('Create Worker'),
           onTap: () {
             Navigator.push(
               context,
@@ -21,7 +21,7 @@ class SettingsScreen extends StatelessWidget {
             );
           },
         ),
-        ListTile(
+        const ListTile(
           title: Text('Notifications'),
           trailing: CupertinoSwitch(
             value: false,

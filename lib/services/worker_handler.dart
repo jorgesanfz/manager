@@ -5,7 +5,6 @@ import 'package:manager/services/database_helper.dart';
 import 'package:manager/models/worker.dart';
 
 class WorkerHandler {
-  // singleton
   WorkerHandler._privateConstructor();
   static final WorkerHandler instance = WorkerHandler._privateConstructor();
 
@@ -13,7 +12,6 @@ class WorkerHandler {
     Database db = await DatabaseHelper.instance.database;
     final List<Map<String, dynamic>> maps = await db.query('workers');
 
-    // Convert List<Map<String, dynamic> into List<Worker>
     return List.generate(maps.length, (i) {
       return Worker(
         id: maps[i]['_id'],

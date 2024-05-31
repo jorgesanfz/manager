@@ -16,7 +16,7 @@ class CreateEventScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Create Worker'),
+        title: Text('Create Event'),
       ),
       body: GenericForm<Event>(
         model: Event(
