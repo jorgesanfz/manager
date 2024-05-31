@@ -9,8 +9,6 @@ class DatabaseHelper {
   static const _databaseName = "manager.db";
   static const _databaseVersion = 1;
 
-  static const table = 'workers';
-
   // make this a singleton class
   DatabaseHelper._privateConstructor();
 
@@ -34,31 +32,45 @@ class DatabaseHelper {
   // SQL code to create the database table
 Future _onCreate(Database db, int version) async {
   await db.execute('''
-        CREATE TABLE $table (
+        CREATE TABLE workers (
           _id TEXT PRIMARY KEY,
           name TEXT NOT NULL
-        )
+        );
+        CREATE TABLE events (
+          _id TEXT PRIMARY KEY,
+          name TEXT NOT NULL,
+          worker_id TEXT,
+          date TEXT NOT NULL,
+          location TEXT,
+          FOREIGN KEY(worker_id) REFERENCES workers(_id)
+        );
+        CREATE TABLE clients (
+          _id TEXT PRIMARY KEY,
+          name TEXT NOT NULL,
+          last_name TEXT NOT NULL,
+          phone TEXT NOT NULL
+        );
         ''');
 }
 
 // CRUD operations: Insert, Query, Update, Delete
-  Future<int> insert(Map<String, dynamic> row) async {
+  Future<int> insert(String table, Map<String, dynamic> row) async {
     Database db = await instance.database;
     return await db.insert(table, row);
   }
 
-  Future<List<Map<String, dynamic>>> queryAll() async {
+  Future<List<Map<String, dynamic>>> queryAll(String table) async {
     Database db = await instance.database;
     return await db.query(table);
   }
 
-  Future<int> update(Map<String, dynamic> row) async {
+  Future<int> update(String table, Map<String, dynamic> row) async {
     Database db = await instance.database;
     int id = row['_id'];
     return await db.update(table, row, where: '_id = ?', whereArgs: [id]);
   }
 
-  Future<int> delete(int id) async {
+  Future<int> delete(String table, String id) async {
     Database db = await instance.database;
     return await db.delete(table, where: '_id = ?', whereArgs: [id]);
   }

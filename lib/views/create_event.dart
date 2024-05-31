@@ -1,61 +1,38 @@
 import 'package:flutter/material.dart';
+import 'package:uuid/uuid.dart';
+
 import '../models/event.dart';
-import '../models/worker.dart';
+import '../widgets/create_form.dart';
 
-class CreateEventScreen extends StatefulWidget {
-  const CreateEventScreen({Key? key, required this.worker}) : super(key: key);
-  final Worker worker;
+class CreateEventScreen extends StatelessWidget {
+  final _clientController = TextEditingController();
+  final _dateController = TextEditingController();
+  final _workerController = TextEditingController();
+  final String workerId;
 
-  @override
-  _CreateEventScreenState createState() => _CreateEventScreenState();
-}
-
-class _CreateEventScreenState extends State<CreateEventScreen> {
-  final _formKey = GlobalKey<FormState>();
-  final _nameController = TextEditingController();
+  CreateEventScreen({Key? key, required this.workerId}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Create Event'),
+        title: Text('Create Worker'),
       ),
-      body: Form(
-        key: _formKey,
-        child: Center(
-          child: SizedBox(
-            width: MediaQuery.of(context).size.width / 1.5,
-            child: Column(
-              children: <Widget>[
-                TextFormField(
-                  controller: _nameController,
-                  decoration: const InputDecoration(
-                    labelText: 'Name',
-                  ),
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Por favor, pon un nombre';
-                    }
-                    return null;
-                  },
-                ),
-                ElevatedButton(
-                  onPressed: () async {
-                    if (_formKey.currentState!.validate()) {
-                      final event = Event(
-                          name: _nameController.text,
-                          date: DateTime.now(),
-                          worker: widget.worker);
-                      await event.saveToDatabase();
-                      Navigator.pop(context, true);
-                    }
-                  },
-                  child: const Text('Submit'),
-                ),
-              ],
-            ),
-          ),
+      body: GenericForm<Event>(
+        model: Event(
+          id: Uuid().v4(),
+          workerId: workerId,
+          clientPhone: '',
+          date: DateTime.now(),
         ),
+        onSubmit: (event) async {
+          await event.saveToDatabase();
+        },
+        controllers: {
+          'client': _clientController,
+          'worker': _workerController,
+          'date': _dateController,
+        },
       ),
     );
   }

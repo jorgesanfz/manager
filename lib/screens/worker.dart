@@ -97,7 +97,7 @@ class WorkerScreenState extends State<WorkerScreen> {
                           context,
                           MaterialPageRoute(
                             builder: (context) =>
-                                CreateEventScreen(worker: selectedWorker),
+                                CreateEventScreen(workerId: selectedWorker.id),
                           ),
                         );
                       },

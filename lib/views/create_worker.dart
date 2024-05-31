@@ -1,18 +1,13 @@
 import 'package:flutter/material.dart';
-import '../models/worker.dart';
-import '../services/worker_handler.dart';
 import 'package:uuid/uuid.dart';
 
-class CreateWorkerScreen extends StatefulWidget {
-  const CreateWorkerScreen({Key? key}) : super(key: key);
+import '../widgets/create_form.dart';
+import '../models/worker.dart';
 
-  @override
-  _CreateWorkerScreenState createState() => _CreateWorkerScreenState();
-}
-
-class _CreateWorkerScreenState extends State<CreateWorkerScreen> {
-  final _formKey = GlobalKey<FormState>();
+class CreateWorkerScreen extends StatelessWidget {
   final _nameController = TextEditingController();
+
+  CreateWorkerScreen({Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -20,43 +15,18 @@ class _CreateWorkerScreenState extends State<CreateWorkerScreen> {
       appBar: AppBar(
         title: Text('Create Worker'),
       ),
-      body: Form(
-        key: _formKey,
-        child: Center(
-          child: SizedBox(
-            width: MediaQuery.of(context).size.width / 1.5,
-            child: Column(
-              children: <Widget>[
-                TextFormField(
-                  controller: _nameController,
-                  decoration: const InputDecoration(
-                    labelText: 'Name',
-                  ),
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Por favor, pon un nombre';
-                    }
-                    return null;
-                  },
-                ),
-                ElevatedButton(
-                  onPressed: () async {
-                    if (_formKey.currentState!.validate()) {
-                      await WorkerHandler.instance.insertWorker(
-                        Worker(
-                          name: _nameController.text,
-                          id: Uuid().v4(),
-                        ),
-                      );
-                      Navigator.pop(context, true);
-                    }
-                  },
-                  child: const Text('Submit'),
-                ),
-              ],
-            ),
-          ),
+      body: GenericForm<Worker>(
+        model: Worker(
+          name: '',
+          id: Uuid().v4(),
         ),
+        onSubmit: (worker) async {
+          Worker wo = Worker(name: _nameController.text, id: Uuid().v4());
+          await wo.saveToDatabase();
+        },
+        controllers: {
+          'Name': _nameController,
+        },
       ),
     );
   }
