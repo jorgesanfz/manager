@@ -48,7 +48,7 @@ class _CreateWorkerScreenState extends State<CreateWorkerScreen> {
                   Navigator.pop(context, true);
                 }
               },
-              child: Text('Submit'),
+              child: const Text('Submit'),
             ),
           ],
         ),

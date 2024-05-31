@@ -1,9 +1,10 @@
 import 'package:calendar_view/calendar_view.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:manager/models/worker.dart';
 
 class Calendar extends StatefulWidget {
-  const Calendar({Key? key}) : super(key: key);
+  const Calendar({Key? key, required Worker worker}) : super(key: key);
 
   @override
   _CalendarState createState() => _CalendarState();

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:manager/views/worker.dart';
+import 'package:manager/views/worker_calendar.dart';
 
 import '../models/worker.dart';
 import '../services/worker_handler.dart';
@@ -45,44 +45,59 @@ class WorkerScreenState extends State<WorkerScreen> {
       future: workersFuture,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return CircularProgressIndicator(); // Show a loading spinner while waiting for the workers to load
+          return const CircularProgressIndicator();
         } else if (snapshot.hasError) {
-          return Text(
-              'Error: ${snapshot.error}'); // Show an error message if something went wrong
+          return Text('Error: ${snapshot.error}');
         } else if (snapshot.data == null) {
-          return CircularProgressIndicator(); // Show a loading spinner if data is not yet available
+          return const CircularProgressIndicator();
         } else {
           final workers = snapshot.data!;
           if (workers.isEmpty) {
-            return Text(
-                'No workers found'); // Show a message if the workers list is empty
+            return const Center(child: Text('No workers found'));
           }
           return Scaffold(
-            /*appBar: AppBar(
-              backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-              title: Center(
-                child: Text(selectedWorker.name),
+            drawer: Drawer(
+              width: MediaQuery.of(context).size.width / 10,
+              shape: const RoundedRectangleBorder(
+                borderRadius: BorderRadius.all(Radius.zero),
               ),
-            ),*/
-            body: Row(
-              children: [
-                Drawer(
-                  width: MediaQuery.of(context).size.width / 10,
-                  shape: const RoundedRectangleBorder(
-                    borderRadius: BorderRadius.all(Radius.zero),
-                  ),
-                  child: ListView(
-                    children: workers.map((worker) {
-                      return ListTile(
-                        title: Text(worker.name),
-                        onTap: () => switchWorker(worker),
-                      );
-                    }).toList(),
+              child: ListView(
+                children: workers.map((worker) {
+                  return ListTile(
+                    title: Text(worker.name),
+                    onTap: () => switchWorker(worker),
+                  );
+                }).toList(),
+              ),
+            ),
+            body: Stack(
+              children: <Widget>[
+                WorkerView(worker: selectedWorker),
+                Positioned(
+                  top: 2, // Adjust this to move the widget vertically
+                  left: 60, // Adjust this to move the widget horizontally
+                  child: Builder(
+                    // Add this
+                    builder: (context) => TextButton(
+                      onPressed: () {
+                        Scaffold.of(context).openDrawer();
+                      },
+                      child: const Icon(Icons.person_search, size: 36),
+                    ),
                   ),
                 ),
-                Expanded(
-                      child: WorkerView(worker: selectedWorker)
-                ), // Add the WorkerView widget here
+                Positioned(
+                  top: 2, // Adjust this to move the widget vertically
+                  right: 60, // Adjust this to move the widget horizontally
+                  child: Builder(
+                    builder: (context) => TextButton(
+                      onPressed: () {
+                        print('Add new event');
+                      },
+                      child: const Icon(Icons.add, size: 36),
+                    ),
+                  ),
+                ),
               ],
             ),
           );

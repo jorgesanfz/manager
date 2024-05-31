@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
 
 import '../models/worker.dart';
 import '../widgets/calendar.dart';
@@ -15,13 +16,13 @@ class WorkerView extends StatefulWidget {
 class WorkerViewState extends State<WorkerView> {
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Text('Trabajador: ${widget.worker.name}'),
-        const Expanded(
-          child: Calendar(),
+    return Scaffold(
+      appBar: AppBar(
+        title: Center(
+          child: Text(widget.worker.name),
         ),
-      ],
+      ),
+      body: Calendar(worker: widget.worker),
     );
   }
 }

@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:manager/screens/home.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
@@ -5,11 +6,10 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  //if (Platform.isWindows || Platform.isLinux) {
-  sqfliteFfiInit();
-  //}
-
-  databaseFactory = databaseFactoryFfi;
+  if (Platform.isLinux) {
+    sqfliteFfiInit();
+    databaseFactory = databaseFactoryFfi;
+  }
 
   runApp(const MyApp());
 }
@@ -24,7 +24,7 @@ class MyApp extends StatelessWidget {
         title: 'Flutter Demo',
         debugShowCheckedModeBanner: false,
         theme: ThemeData(
-          colorScheme: ColorScheme.fromSeed(seedColor: Colors.blueAccent),
+          colorScheme: ColorScheme.fromSeed(seedColor: const Color.fromRGBO(0, 50, 50, 100)),
           useMaterial3: true,
         ),
         home: const HomeScreen());

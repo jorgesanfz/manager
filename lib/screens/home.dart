@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:manager/screens/settings.dart';
 import 'package:manager/screens/worker.dart';
-
-import 'create_worker.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -9,20 +8,23 @@ class HomeScreen extends StatefulWidget {
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
+
 class _HomeScreenState extends State<HomeScreen> {
-  int _currentIndex = 0; // Variable to keep track of the current tab index
+  int _currentIndex = 0;
 
   final _tabs = [
-    Container(child: Text('Home Tab Content')), // Content for first tab
-    WorkerScreen(), // Content for second tab
+    Container(child: Text('Home Tab Content')),
+    WorkerScreen(),
+    SettingsScreen()
   ];
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      /*appBar: AppBar(
-        title: const Center(child: Text('Manager')),
-      ),*/
+      appBar: AppBar(
+        toolbarHeight: 0,
+        backgroundColor: Theme.of(context).colorScheme.primary,
+      ),
       body: _tabs[_currentIndex], // Display the correct tab content
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _currentIndex, // Set the current tab index
@@ -40,19 +42,11 @@ class _HomeScreenState extends State<HomeScreen> {
             icon: Icon(Icons.work),
             label: 'Worker',
           ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.settings),
+            label: 'Settings',
+          ),
         ],
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () async {
-          final result = await Navigator.push(
-            context,
-            MaterialPageRoute(builder: (context) => const CreateWorkerScreen()),
-          );
-          if (result == true) {
-            setState(() {}); // Refresh the HomeScreen if a new worker was created
-          }
-        },
-        child: const Icon(Icons.add),
       ),
     );
   }
