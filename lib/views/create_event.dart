@@ -35,15 +35,20 @@ class CreateEventScreen extends ConsumerWidget {
       ),
       body: GenericForm<Event>(
         model: Event(
-          id: Uuid().v4(),
-          workerPhone: workerPhone ?? '',
-          clientPhone: '',
-          date: DateTime.now(),
-        ),
+            id: Uuid().v4(),
+            workerPhone: workerPhone ?? '',
+            clientPhone: '',
+            date: date ?? DateTime.now()),
         onSubmit: (event) async {
-          print(event);
-          eventController.add(
-              CalendarEventData(title: event.clientPhone, date: event.date));
+          print(event.date);
+          final newEvent = CalendarEventData(
+            title: event.clientPhone,
+            date: date ?? event.date,
+            startTime: event.date,
+            endTime: event.date.add(const Duration(hours: 1)),
+          );
+          print(newEvent);
+          eventController.add(newEvent);
           await event.saveToDatabase();
         },
         controllers: controllers,
