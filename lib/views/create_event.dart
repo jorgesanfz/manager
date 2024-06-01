@@ -12,15 +12,22 @@ class CreateEventScreen extends ConsumerWidget {
   final _workerController = TextEditingController();
   final _dateController = TextEditingController();
   final DateTime? date;
-  final String workerPhone;
+  final String? workerPhone;
 
-  CreateEventScreen({Key? key, required this.workerPhone, this.date})
-      : super(key: key);
+  CreateEventScreen({Key? key, this.workerPhone, this.date}) : super(key: key);
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final eventController = ref.read(eventControllerProvider);
     print(date);
+    final controllers = workerPhone == null
+        ? {
+            'Client Phone': _clientController,
+            'Worker Phone': _workerController,
+          }
+        : {
+            'Client Phone': _clientController,
+          };
 
     return Scaffold(
       appBar: AppBar(
@@ -29,7 +36,7 @@ class CreateEventScreen extends ConsumerWidget {
       body: GenericForm<Event>(
         model: Event(
           id: Uuid().v4(),
-          workerPhone: workerPhone,
+          workerPhone: workerPhone ?? '',
           clientPhone: '',
           date: DateTime.now(),
         ),
@@ -39,11 +46,7 @@ class CreateEventScreen extends ConsumerWidget {
               CalendarEventData(title: event.clientPhone, date: event.date));
           await event.saveToDatabase();
         },
-        controllers: {
-          'client': _clientController,
-          'worker': _workerController,
-          //'date': _dateController,
-        },
+        controllers: controllers,
         dateField: date == null
             ? GestureDetector(
                 onTap: () async {
