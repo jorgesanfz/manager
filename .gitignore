@@ -45,3 +45,6 @@ app.*.map.json
 # db
 manager.db
 manager.iml
+
+# assets
+/assets/

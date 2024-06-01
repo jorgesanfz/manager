@@ -14,18 +14,29 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
+final screens = [
+  {
+    'title': 'workers',
+    'icon': Icons.people,
+    'widget': WorkerScreen(),
+    'image': 'card.png'
+  },
+  {
+    'title': 'services',
+    'icon': Icons.shopping_cart,
+    'widget': Text('Productos'),
+    'image': 'card.png'
+  },
+  {
+    'title': 'settings',
+    'icon': Icons.settings,
+    'widget': SettingsScreen(),
+    'image': 'card.png'
+  },
+];
+
 class _HomeScreenState extends State<HomeScreen> {
   final strings = Strings();
-
-  final screens = [
-    {'title': 'workers', 'icon': Icons.people, 'widget': WorkerScreen()},
-    {
-      'title': 'services',
-      'icon': Icons.shopping_cart,
-      'widget': Text('Productos')
-    },
-    {'title': 'settings', 'icon': Icons.settings, 'widget': SettingsScreen()},
-  ];
 
   @override
   Widget build(BuildContext context) {
@@ -57,39 +68,55 @@ class _HomeScreenState extends State<HomeScreen> {
                               builder: (context) => screen['widget'] as Widget),
                         );
                       },
-                      child: SizedBox(
-                        width: constraints.maxWidth / 4,
-                        // width of each item
-                        height: constraints.maxHeight / 3.5,
-                        // height of each item
-                        child: Card(
-                          color: Theme.of(context).colorScheme.surfaceVariant,
-                          shape: RoundedRectangleBorder(
+                      child: Card(
+                        color: Theme.of(context)
+                            .colorScheme
+                            .onSurface
+                            .withOpacity(0.25),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        elevation: 0,
+                        child: Container(
+                          padding: const EdgeInsets.only(left: 24),
+                          decoration: BoxDecoration(
+                            image: DecorationImage(
+                              image: AssetImage(
+                                  'assets/images/${screen['image']}'),
+                              fit: BoxFit.cover,
+                              opacity: 0.8,
+                            ),
                             borderRadius: BorderRadius.circular(20),
                           ),
-                          elevation: 0,
-                          child: Center(
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(
-                                  screen['icon'] as IconData,
-                                  color:
-                                      Theme.of(context).colorScheme.tertiary,
-                                  size: 80,
-                                ),
-                                const SizedBox(height: 20),
-                                Text(
-                                    strings.getTitleString(
-                                        screen['title'] as String),
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .headlineSmall?.copyWith(
-                                            color: Theme.of(context)
-                                                .colorScheme
-                                                .onSurfaceVariant),),
-                              ],
-                            ),
+                          width: constraints.maxWidth / 4,
+                          // width of each item
+                          height: constraints.maxHeight / 3.5,
+                          // height of each item
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.start,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const SizedBox(height: 20),
+                              Text(
+                                strings
+                                    .getTitleString(screen['title'] as String),
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .headlineSmall
+                                    ?.copyWith(
+                                        color: Theme.of(context)
+                                            .colorScheme
+                                            .secondary,
+                                        fontWeight: FontWeight.bold),
+                              ),
+                              Icon(
+                                screen['icon'] as IconData,
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .tertiary,
+                                size: 80,
+                              ),
+                            ],
                           ),
                         ),
                       ),
@@ -97,7 +124,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   }).toList(),
                 ),
                 Container(
-                  padding: const EdgeInsets.all(10),
+                    padding: const EdgeInsets.all(10),
                     width: constraints.maxWidth / 3 * 2,
                     height: constraints.maxHeight,
                     child: DayCalendar())

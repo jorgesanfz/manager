@@ -21,14 +21,14 @@ class Manager extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    TextTheme textTheme = createTextTheme(context, "Inter", "Roboto");
+    TextTheme textTheme = createTextTheme(context, "Roboto", "Roboto");
     MaterialTheme theme = MaterialTheme(textTheme);
     return MaterialApp(
         title: 'Manager',
         debugShowCheckedModeBanner: false,
         theme: theme.light(),
         darkTheme: theme.dark(),
-        themeMode: ThemeMode.light,
+        themeMode: ThemeMode.system,
         home: const HomeScreen());
   }
 }

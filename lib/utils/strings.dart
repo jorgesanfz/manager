@@ -79,7 +79,7 @@ class Strings {
     },
     {
       'key': 'services',
-      'title': {'en': "Services & Products", 'es': "Servicios & Productos"}
+      'title': {'en': "Services & Products", 'es': "Servicios"}
     },
   };
 

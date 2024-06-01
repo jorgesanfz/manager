@@ -59,7 +59,6 @@ class WorkerScreenState extends State<WorkerScreen> {
           return Scaffold(
             appBar: AppBar(
               toolbarHeight: 0,
-              backgroundColor: Theme.of(context).colorScheme.primary,
             ),
             drawer: Drawer(
               width: MediaQuery.of(context).size.width / 10,
@@ -75,43 +74,7 @@ class WorkerScreenState extends State<WorkerScreen> {
                 }).toList(),
               ),
             ),
-            body: Stack(
-              children: <Widget>[
-                WorkerView(worker: selectedWorker),
-                Positioned(
-                  top: 2,
-                  right: 100,
-                  child: Builder(
-                    // Add this
-                    builder: (context) => TextButton(
-                      onPressed: () {
-                        Scaffold.of(context).openDrawer();
-                      },
-                      child: const Icon(Icons.person_search, size: 36),
-                    ),
-                  ),
-                ),
-                Positioned(
-                  top: 2,
-                  right: 50,
-                  child: Builder(
-                    builder: (context) => TextButton(
-                      onPressed: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => CreateEventScreen(
-                              workerPhone: selectedWorker.phone,
-                            ),
-                          ),
-                        );
-                      },
-                      child: const Icon(Icons.add, size: 36),
-                    ),
-                  ),
-                ),
-              ],
-            ),
+            body: WorkerView(worker: selectedWorker),
           );
         }
       },

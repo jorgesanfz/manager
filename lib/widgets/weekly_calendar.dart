@@ -15,6 +15,7 @@ class Calendar extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final eventController = ref.watch(eventControllerProvider);
+    final theme = Theme.of(context);
 
     return CalendarControllerProvider(
       controller: eventController,
@@ -65,12 +66,15 @@ class Calendar extends ConsumerWidget {
                     secondaryDate!.month
                 ? strings.month(date.month)
                 : '${strings.month(date.month)} - ${strings.month(secondaryDate.month)}',
-            headerStyle: const HeaderStyle(
-              headerPadding: EdgeInsets.symmetric(vertical: 2),
-              headerTextStyle: TextStyle(fontSize: 20),
+            headerStyle: HeaderStyle(
+              headerPadding: const EdgeInsets.symmetric(vertical: 5),
+              headerTextStyle: theme.textTheme.headlineSmall,
               rightIconVisible: false,
               leftIconVisible: false,
               titleAlign: TextAlign.center,
+              decoration: BoxDecoration(
+                color: theme.colorScheme.surfaceVariant,
+              ),
             ),
           ),
           hourIndicatorSettings: HourIndicatorSettings(
