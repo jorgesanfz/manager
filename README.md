@@ -1,16 +1,18 @@
 # manager
 
-manager
+## Description
 
-## Getting Started
+This is a multi-platform application developed using Flutter. It includes features for creating and managing workers, clients, events and services.
 
-This project is a starting point for a Flutter application.
+## Features
 
-A few resources to get you started if this is your first Flutter project:
+- [x] Create, read, update, and delete clients, workers, events.
+- [ ] Show events in calendar.
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+## Localization
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+The application supports English and Spanish languages. The language can be changed within the application settings.
+
+## Database Operations
+
+The application uses a SQLite database to store and manage data. It includes basic CRUD operations.
