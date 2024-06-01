@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:uuid/uuid.dart';
 
-import '../models/client.dart';
-import '../widgets/create_form.dart';
+import '../../models/client.dart';
+import 'create_form.dart';
 
 class CreateClientScreen extends StatelessWidget {
   final _nameController = TextEditingController();

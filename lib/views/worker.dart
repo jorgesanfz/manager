@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:manager/widgets/center_row_appbar.dart';
 
 import '../models/worker.dart';
-import '../widgets/weekly_calendar.dart';
-import 'create_event.dart';
+import '../widgets/calendars/weekly_calendar.dart';
+import '../widgets/forms/create_event.dart';
 
 class WorkerView extends StatefulWidget {
   WorkerView({Key? key, required this.worker, required this.switchBack})
@@ -40,7 +40,7 @@ class WorkerViewState extends State<WorkerView> {
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (context) => CreateEventScreen(
+                  builder: (context) => CreateEventWidget(
                     workerPhone: widget.worker.phone,
                   ),
                 ),

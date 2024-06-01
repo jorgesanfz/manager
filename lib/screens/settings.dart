@@ -2,7 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:manager/utils/strings.dart';
 
-import '../views/create_worker.dart';
+import '../widgets/forms/create_worker.dart';
 
 class SettingsScreen extends StatelessWidget {
   SettingsScreen({super.key});

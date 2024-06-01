@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:manager/screens/settings.dart';
 import 'package:manager/screens/workers.dart';
 import 'package:manager/utils/strings.dart';
-import 'package:manager/widgets/daily_calendar.dart';
+import 'package:manager/widgets/calendars/daily_calendar.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -53,9 +53,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 Wrap(
                   direction: Axis.vertical,
                   spacing: 20,
-                  // space between lines
                   alignment: WrapAlignment.center,
-                  // center the items
                   children: screens.map((screen) {
                     return GestureDetector(
                       onTap: () {

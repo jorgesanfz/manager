@@ -2,9 +2,9 @@ import 'package:calendar_view/calendar_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:manager/models/worker.dart';
-import 'package:manager/views/create_event.dart';
+import 'package:manager/widgets/forms/create_event.dart';
 
-import '../utils/strings.dart';
+import '../../utils/strings.dart';
 
 class Calendar extends ConsumerWidget {
   final Worker worker;
@@ -32,7 +32,7 @@ class Calendar extends ConsumerWidget {
             context,
             MaterialPageRoute(
               builder: (context) =>
-                  CreateEventScreen(workerPhone: worker.phone, date: date),
+                  CreateEventWidget(workerPhone: worker.phone, date: date),
             ),
           ),
           startHour: 7,

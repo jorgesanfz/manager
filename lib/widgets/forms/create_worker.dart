@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:uuid/uuid.dart';
 
-import '../widgets/create_form.dart';
-import '../models/worker.dart';
+import 'create_form.dart';
+import '../../models/worker.dart';
 
 class CreateWorkerScreen extends StatelessWidget {
   final _nameController = TextEditingController();

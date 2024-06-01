@@ -1,13 +1,15 @@
 import 'package:calendar_view/calendar_view.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
-import '../models/event.dart';
-import '../widgets/weekly_calendar.dart';
-import '../widgets/create_form.dart';
+import '../../models/event.dart';
+import '../../utils/strings.dart';
+import '../calendars/weekly_calendar.dart';
+import 'create_form.dart';
 
-class CreateEventScreen extends ConsumerWidget {
+class CreateEventWidget extends ConsumerWidget {
   final _clientController = TextEditingController();
   final _workerController = TextEditingController();
   final _dateController = TextEditingController();
@@ -15,7 +17,7 @@ class CreateEventScreen extends ConsumerWidget {
   final DateTime? date;
   final String? workerPhone;
 
-  CreateEventScreen({Key? key, this.workerPhone, this.date}) : super(key: key);
+  CreateEventWidget({Key? key, this.workerPhone, this.date}) : super(key: key);
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -34,15 +36,15 @@ class CreateEventScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('Create Event'),
+        title: Center(child: Text(Strings.createEvent[Strings().currentLang]!)),
       ),
       body: GenericForm<Event>(
         model: Event(
-            id: Uuid().v4(),
-            workerPhone: workerPhone ?? '',
-            clientPhone: '',
-            date: date ?? DateTime.now(),
-            duration: const Duration(minutes: 30),
+          id: Uuid().v4(),
+          workerPhone: workerPhone ?? '',
+          clientPhone: '',
+          date: date ?? DateTime.now(),
+          duration: const Duration(minutes: 30),
         ),
         onSubmit: (event) async {
           print(event.date);
@@ -58,27 +60,22 @@ class CreateEventScreen extends ConsumerWidget {
         },
         controllers: controllers,
         dateField: date == null
-            ? GestureDetector(
-                onTap: () async {
-                  final date = await showDatePicker(
-                    context: context,
-                    initialDate: DateTime.now(),
-                    firstDate: DateTime(2000),
-                    lastDate: DateTime(2100),
-                  );
-                  if (date != null) {
-                    _dateController.text = date.toString();
-                  }
-                },
-                child: AbsorbPointer(
-                  child: TextFormField(
-                    controller: _dateController,
-                    decoration: const InputDecoration(
-                      labelText: 'Date',
-                    ),
+            ? Container(
+                width: 400,
+                height: 400,
+                child: CupertinoDatePicker(
+                  mode: CupertinoDatePickerMode.dateAndTime,
+                  initialDateTime: DateTime.now().copyWith(
+                    minute: DateTime.now().minute > 30 ? 0 : 30,
+                    second: 0,
+                    millisecond: 0,
                   ),
-                ),
-              )
+                  onDateTimeChanged: (dateTime) {
+                    _dateController.text = dateTime.toString();
+                  },
+                  use24hFormat: true,
+                  minuteInterval: 30,
+                ))
             : const SizedBox.shrink(),
       ),
     );
