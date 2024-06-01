@@ -11,13 +11,16 @@ class CreateEventScreen extends ConsumerWidget {
   final _clientController = TextEditingController();
   final _workerController = TextEditingController();
   final _dateController = TextEditingController();
+  final DateTime? date;
   final String workerPhone;
 
-  CreateEventScreen({Key? key, required this.workerPhone}) : super(key: key);
+  CreateEventScreen({Key? key, required this.workerPhone, this.date})
+      : super(key: key);
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final eventController = ref.read(eventControllerProvider);
+    print(date);
 
     return Scaffold(
       appBar: AppBar(
@@ -39,29 +42,31 @@ class CreateEventScreen extends ConsumerWidget {
         controllers: {
           'client': _clientController,
           'worker': _workerController,
-          //123'date': _dateController,
+          //'date': _dateController,
         },
-        dateField: GestureDetector(
-          onTap: () async {
-            final date = await showDatePicker(
-              context: context,
-              initialDate: DateTime.now(),
-              firstDate: DateTime(2000),
-              lastDate: DateTime(2100),
-            );
-            if (date != null) {
-              _dateController.text = date.toString();
-            }
-          },
-          child: AbsorbPointer(
-            child: TextFormField(
-              controller: _dateController,
-              decoration: const InputDecoration(
-                labelText: 'Date',
-              ),
-            ),
-          ),
-        ),
+        dateField: date == null
+            ? GestureDetector(
+                onTap: () async {
+                  final date = await showDatePicker(
+                    context: context,
+                    initialDate: DateTime.now(),
+                    firstDate: DateTime(2000),
+                    lastDate: DateTime(2100),
+                  );
+                  if (date != null) {
+                    _dateController.text = date.toString();
+                  }
+                },
+                child: AbsorbPointer(
+                  child: TextFormField(
+                    controller: _dateController,
+                    decoration: const InputDecoration(
+                      labelText: 'Date',
+                    ),
+                  ),
+                ),
+              )
+            : const SizedBox.shrink(),
       ),
     );
   }
