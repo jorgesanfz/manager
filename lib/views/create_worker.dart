@@ -6,6 +6,7 @@ import '../models/worker.dart';
 
 class CreateWorkerScreen extends StatelessWidget {
   final _nameController = TextEditingController();
+  final _phoneController = TextEditingController();
 
   CreateWorkerScreen({Key? key}) : super(key: key);
 
@@ -19,9 +20,13 @@ class CreateWorkerScreen extends StatelessWidget {
         model: Worker(
           name: '',
           id: Uuid().v4(),
+          phone: '',
         ),
         onSubmit: (worker) async {
-          Worker wo = Worker(name: _nameController.text, id: Uuid().v4());
+          Worker wo = Worker(
+              name: _nameController.text,
+              id: Uuid().v4(),
+              phone: _phoneController.text);
           await wo.saveToDatabase();
         },
         controllers: {

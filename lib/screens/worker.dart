@@ -20,7 +20,7 @@ class WorkerScreenState extends State<WorkerScreen> {
   @override
   void initState() {
     super.initState();
-    workersFuture = initScreen(); // Initialize workersFuture here
+    workersFuture = initScreen();
   }
 
   Future<List<Worker>> initScreen() async {
@@ -75,8 +75,8 @@ class WorkerScreenState extends State<WorkerScreen> {
               children: <Widget>[
                 WorkerView(worker: selectedWorker),
                 Positioned(
-                  top: 2, // Adjust this to move the widget vertically
-                  left: 60, // Adjust this to move the widget horizontally
+                  top: 2,
+                  left: 60,
                   child: Builder(
                     // Add this
                     builder: (context) => TextButton(
@@ -88,16 +88,17 @@ class WorkerScreenState extends State<WorkerScreen> {
                   ),
                 ),
                 Positioned(
-                  top: 2, // Adjust this to move the widget vertically
-                  right: 60, // Adjust this to move the widget horizontally
+                  top: 2,
+                  right: 60,
                   child: Builder(
                     builder: (context) => TextButton(
                       onPressed: () {
                         Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (context) =>
-                                CreateEventScreen(workerId: selectedWorker.id),
+                            builder: (context) => CreateEventScreen(
+                              workerPhone: selectedWorker.phone,
+                            ),
                           ),
                         );
                       },

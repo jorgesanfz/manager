@@ -1,4 +1,3 @@
-
 import 'package:sqflite/sqflite.dart';
 
 import 'package:manager/services/database_helper.dart';
@@ -16,6 +15,7 @@ class WorkerHandler {
       return Worker(
         id: maps[i]['_id'],
         name: maps[i]['name'],
+        phone: maps[i]['phone'],
       );
     });
   }

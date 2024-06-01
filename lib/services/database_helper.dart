@@ -9,19 +9,45 @@ class DatabaseHelper {
   static const _databaseName = "manager.db";
   static const _databaseVersion = 1;
 
-  // make this a singleton class
-  DatabaseHelper._privateConstructor();
+  static const tableWorkers = '''
+        CREATE TABLE workers (
+          phone TEXT PRIMARY KEY,
+          _id TEXT NOT NULL UNIQUE,
+          name TEXT NOT NULL,
+          last_name TEXT NOT NULL
+        );
+        ''';
 
+  static const tableClients = '''
+        CREATE TABLE clients (
+          phone TEXT PRIMARY KEY,
+          _id TEXT NOT NULL UNIQUE,
+          name TEXT NOT NULL,
+          last_name TEXT NOT NULL
+        );
+        ''';
+
+  static const tableEvents = '''
+        CREATE TABLE events (
+          _id TEXT PRIMARY KEY,
+          client_phone TEXT NOT NULL,
+          worker_phone TEXT NOT NULL,
+          date TEXT NOT NULL,
+          location TEXT,
+          FOREIGN KEY(worker_phone) REFERENCES workers(phone)
+          FOREIGN KEY(client_phone) REFERENCES clients(phone)
+        );
+        ''';
+
+  DatabaseHelper._privateConstructor();
   static final DatabaseHelper instance = DatabaseHelper._privateConstructor();
 
-  // open the database
   Future<Database> get database async {
     if (_database != null) return _database!;
     _database = await _initDatabase();
     return _database!;
   }
 
-  // open the database and create it if it doesn't exist
   _initDatabase() async {
     Directory documentsDirectory = await getApplicationDocumentsDirectory();
     String path = "${documentsDirectory.path}/$_databaseName";
@@ -29,31 +55,12 @@ class DatabaseHelper {
         version: _databaseVersion, onCreate: _onCreate);
   }
 
-  // SQL code to create the database table
-Future _onCreate(Database db, int version) async {
-  await db.execute('''
-        CREATE TABLE workers (
-          _id TEXT PRIMARY KEY,
-          name TEXT NOT NULL
-        );
-        CREATE TABLE events (
-          _id TEXT PRIMARY KEY,
-          name TEXT NOT NULL,
-          worker_id TEXT,
-          date TEXT NOT NULL,
-          location TEXT,
-          FOREIGN KEY(worker_id) REFERENCES workers(_id)
-        );
-        CREATE TABLE clients (
-          _id TEXT PRIMARY KEY,
-          name TEXT NOT NULL,
-          last_name TEXT NOT NULL,
-          phone TEXT NOT NULL
-        );
-        ''');
-}
+  Future _onCreate(Database db, int version) async {
+    await db.execute(tableWorkers);
+    await db.execute(tableClients);
+    await db.execute(tableEvents);
+  }
 
-// CRUD operations: Insert, Query, Update, Delete
   Future<int> insert(String table, Map<String, dynamic> row) async {
     Database db = await instance.database;
     return await db.insert(table, row);

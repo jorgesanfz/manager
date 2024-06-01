@@ -25,12 +25,12 @@ class _HomeScreenState extends State<HomeScreen> {
         toolbarHeight: 0,
         backgroundColor: Theme.of(context).colorScheme.primary,
       ),
-      body: _tabs[_currentIndex], // Display the correct tab content
+      body: _tabs[_currentIndex],
       bottomNavigationBar: BottomNavigationBar(
-        currentIndex: _currentIndex, // Set the current tab index
+        currentIndex: _currentIndex,
         onTap: (index) {
           setState(() {
-            _currentIndex = index; // Update the current tab index
+            _currentIndex = index;
           });
         },
         items: const [

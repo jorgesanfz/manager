@@ -4,12 +4,14 @@ class GenericForm<T> extends StatefulWidget {
   final T model;
   final Function(T) onSubmit;
   final Map<String, TextEditingController> controllers;
+  final Widget? dateField;
 
   const GenericForm({
     Key? key,
     required this.model,
     required this.onSubmit,
     required this.controllers,
+    this.dateField,
   }) : super(key: key);
 
   @override
@@ -44,6 +46,7 @@ class _GenericFormState<T> extends State<GenericForm<T>> {
                   );
                 }).toList(),
               ),
+              if (widget.dateField != null) widget.dateField!,
               TextButton(
                 onPressed: () async {
                   bool isValid = true;
