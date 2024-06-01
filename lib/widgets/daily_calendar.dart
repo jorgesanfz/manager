@@ -1,0 +1,70 @@
+import 'package:calendar_view/calendar_view.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../utils/strings.dart';
+
+class DayCalendar extends ConsumerWidget {
+  final strings = Strings();
+
+  DayCalendar({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final eventController = ref.watch(eventControllerProvider);
+
+    return CalendarControllerProvider(
+      controller: eventController,
+      child: Container(
+        margin: const EdgeInsets.symmetric(vertical: 10),
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.background,
+          borderRadius: const BorderRadius.only(
+              topLeft: Radius.circular(20), topRight: Radius.circular(20)),
+        ),
+        child: DayView(
+          onEventTap: (events, date) => print(events),
+          startHour: 7,
+          endHour: 21,
+          showHalfHours: true,
+          timeLineWidth: MediaQuery.of(context).size.width * 0.05,
+          timeStringBuilder: (date, {secondaryDate}) => '${date.hour}:${date.minute < 10 ? '0${date.minute}' : date.minute}',
+          heightPerMinute: 1.5,
+          hourIndicatorSettings: HourIndicatorSettings(
+            color: Theme.of(context).primaryColor.withOpacity(0.25),
+          ),
+          halfHourIndicatorSettings: HourIndicatorSettings(
+            color: Theme.of(context).primaryColor.withOpacity(0.1),
+          ),
+          liveTimeIndicatorSettings: LiveTimeIndicatorSettings(
+            color: Theme.of(context).primaryColor.withBlue(250),
+          ),
+          dayTitleBuilder: (date) {
+            return DayPageHeader(
+                date: date,
+                dateStringBuilder: (date, {secondaryDate}) =>
+                    '${strings.dayOfWeek(date.weekday)}, ${date.day} de ${strings.month(date.month)} de ${date.year}',
+                headerStyle: HeaderStyle(
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).colorScheme.secondary,
+                    borderRadius: const BorderRadius.only(
+                        topLeft: Radius.circular(20),
+                        topRight: Radius.circular(20)),
+                  ),
+                  headerTextStyle: TextStyle(
+                    color: Theme.of(context).colorScheme.onSecondary,
+                    fontSize: 20,
+                  ),
+                  headerPadding: const EdgeInsets.all(10),
+                  leftIconVisible: false,
+                  rightIconVisible: false,
+                ));
+          },
+        ),
+      ),
+    );
+  }
+}
+
+final eventControllerProvider =
+    Provider<EventController>((ref) => EventController());
