@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:manager/screens/settings.dart';
 import 'package:manager/screens/worker.dart';
+import 'package:manager/utils/strings.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -11,11 +12,21 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   int _currentIndex = 0;
+  final strings = Strings();
 
-  final _tabs = [
-    Container(child: Text('Home Tab Content')),
-    WorkerScreen(),
-    SettingsScreen()
+  final screens = [
+    {'title': 'workers', 'icon': Icons.people, 'widget': WorkerScreen()},
+    {
+      'title': 'events',
+      'icon': Icons.calendar_today,
+      'widget': Text('Calendario')
+    },
+    {
+      'title': 'services',
+      'icon': Icons.shopping_cart,
+      'widget': Text('Productos')
+    },
+    {'title': 'settings', 'icon': Icons.settings, 'widget': SettingsScreen()},
   ];
 
   @override
@@ -25,28 +36,71 @@ class _HomeScreenState extends State<HomeScreen> {
         toolbarHeight: 0,
         backgroundColor: Theme.of(context).colorScheme.primary,
       ),
-      body: _tabs[_currentIndex],
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: _currentIndex,
-        onTap: (index) {
-          setState(() {
-            _currentIndex = index;
-          });
+      body: LayoutBuilder(
+        builder: (BuildContext context, BoxConstraints constraints) {
+          return Center(
+            child: Container(
+              margin: const EdgeInsets.all(20),
+              width: constraints.maxWidth,
+              height: constraints.maxHeight,
+              child: Wrap(
+                spacing: 20, // space between rows
+                runSpacing: 20, // space between lines
+                alignment: WrapAlignment.center, // center the items
+                children: screens.map((screen) {
+                  return GestureDetector(
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (context) {
+                          return Scaffold(
+                            appBar: AppBar(
+                              leading: IconButton(
+                                icon: const Icon(Icons.arrow_back),
+                                onPressed: () => Navigator.pop(context),
+                              ),
+                              //title: Text('Screen Title'),
+                            ),
+                            body: screen['widget'] as Widget,
+                          );
+                        }),
+                      );
+                    },
+                    child: SizedBox(
+                      width: constraints.maxWidth / 2 - 50,
+                      // width of each item
+                      height: constraints.maxHeight / 2 - 50,
+                      // height of each item
+                      child: Card(
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(15),
+                        ),
+                        elevation: 5,
+                        child: Center(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(
+                                screen['icon'] as IconData,
+                                color: Theme.of(context).colorScheme.secondary,
+                                size: 50,
+                              ),
+                              const SizedBox(height: 20),
+                              Text(
+                                strings.getTitleString(screen['title'] as String),
+                                style: Theme.of(context).textTheme.headlineLarge,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
+                }).toList(),
+              ),
+            ),
+          );
         },
-        items: const [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.home),
-            label: 'Home',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.work),
-            label: 'Worker',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.settings),
-            label: 'Settings',
-          ),
-        ],
       ),
     );
   }

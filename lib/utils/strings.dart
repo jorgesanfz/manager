@@ -3,7 +3,9 @@ class Strings {
 
   // singleton
   static final Strings _instance = Strings._internal();
+
   factory Strings() => _instance;
+
   Strings._internal();
 
   static const Map<String, String> createWorker = {
@@ -61,6 +63,30 @@ class Strings {
       'Location': 'Ubicación',
     }
   };
+
+  static const Set<Map<String, dynamic>> homeTabContent = {
+    {
+      'key': 'workers',
+      'title': {'en': "Workers", 'es': "Trabajadores"}
+    },
+    {
+      'key': 'settings',
+      'title': {'en': "Settings", 'es': "Configuración"}
+    },
+    {
+      'key': 'events',
+      'title': {'en': "Events", 'es': "Citas"}
+    },
+    {
+      'key': 'services',
+      'title': {'en': "Services & Products", 'es': "Servicios & Productos"}
+    },
+  };
+
+  String getTitleString(String key) {
+    final menu = homeTabContent.firstWhere((element) => element['key'] == key);
+    return menu['title'][currentLang];
+  }
 
   String getLangString(String key, String lang) {
     switch (key) {
