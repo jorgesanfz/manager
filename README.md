@@ -6,20 +6,20 @@
 
 This is a multi-platform application developed using Flutter. It includes features for creating and managing workers, clients, events and services.
 
-## Features
+## TODO
 
 - [x] Homepage
 - [x] Workers
-- [x] Create, read, update, and delete clients, workers, events.
-- [x] Light theme.
-- [ ] Dark theme.
-- [ ] Settings page
+- [x] CRUD clients, workers, events.
+- [x] Settings page
 - [ ] Services page
 - [ ] Clients page
 - [ ] Show events in calendar.
 - [ ] Add services to events.
 - [ ] Localization (English, Spanish).
-- [ ] Card images
+- [x] Light theme.
+- [ ] Dark theme.
+- [x] Card images
 
 ## Future
 
