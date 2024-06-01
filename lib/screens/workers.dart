@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:manager/views/workers.dart';
 
-import '../views/create_event.dart';
-import '../views/worker_calendar.dart';
+import '../views/worker.dart';
 import '../models/worker.dart';
 import '../services/worker_handler.dart';
 
@@ -16,6 +16,7 @@ class WorkerScreenState extends State<WorkerScreen> {
   late Worker selectedWorker;
   final workerHandler = WorkerHandler.instance;
   late Future<List<Worker>> workersFuture;
+  bool workerSelected = false;
 
   @override
   void initState() {
@@ -37,6 +38,13 @@ class WorkerScreenState extends State<WorkerScreen> {
     print('Switching to worker: ${worker.name}');
     setState(() {
       selectedWorker = worker;
+      workerSelected = true;
+    });
+  }
+
+  void switchBack() {
+    setState(() {
+      workerSelected = false;
     });
   }
 
@@ -56,26 +64,19 @@ class WorkerScreenState extends State<WorkerScreen> {
           if (workers.isEmpty) {
             return const Center(child: Text('No workers found'));
           }
-          return Scaffold(
-            appBar: AppBar(
-              toolbarHeight: 0,
-            ),
-            drawer: Drawer(
-              width: MediaQuery.of(context).size.width / 10,
-              shape: const RoundedRectangleBorder(
-                borderRadius: BorderRadius.all(Radius.zero),
-              ),
-              child: ListView(
-                children: workers.map((worker) {
-                  return ListTile(
-                    title: Text(worker.name),
-                    onTap: () => switchWorker(worker),
-                  );
-                }).toList(),
-              ),
-            ),
-            body: WorkerView(worker: selectedWorker),
-          );
+          return workerSelected
+              ? WorkerView(worker: selectedWorker, switchBack: switchBack)
+              : Scaffold(
+                  appBar: AppBar(
+                    toolbarHeight: 0,
+                  ),
+                  body: Material(
+                    child: WorkersView(
+                      workers: workers,
+                      switchWorker: switchWorker,
+                    ),
+                  ),
+                );
         }
       },
     );

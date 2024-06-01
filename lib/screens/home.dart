@@ -1,11 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:manager/models/worker.dart';
 import 'package:manager/screens/settings.dart';
-import 'package:manager/screens/worker.dart';
+import 'package:manager/screens/workers.dart';
 import 'package:manager/utils/strings.dart';
 import 'package:manager/widgets/daily_calendar.dart';
-
-import '../widgets/weekly_calendar.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -25,13 +22,13 @@ final screens = [
     'title': 'services',
     'icon': Icons.shopping_cart,
     'widget': Text('Productos'),
-    'image': 'card.png'
+    'image': 'card_2.png'
   },
   {
     'title': 'settings',
     'icon': Icons.settings,
     'widget': SettingsScreen(),
-    'image': 'card.png'
+    'image': 'card_alt.png'
   },
 ];
 
@@ -72,7 +69,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         color: Theme.of(context)
                             .colorScheme
                             .onSurface
-                            .withOpacity(0.25),
+                            .withOpacity(0.3),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(20),
                         ),
