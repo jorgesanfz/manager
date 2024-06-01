@@ -26,11 +26,13 @@ class CreateWorkerScreen extends StatelessWidget {
           Worker wo = Worker(
               name: _nameController.text,
               id: Uuid().v4(),
-              phone: _phoneController.text);
+              phone: _phoneController.text
+          );
           await wo.saveToDatabase();
         },
         controllers: {
           'Name': _nameController,
+          'Phone': _phoneController,
         },
       ),
     );

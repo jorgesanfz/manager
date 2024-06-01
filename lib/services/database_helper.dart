@@ -13,8 +13,7 @@ class DatabaseHelper {
         CREATE TABLE workers (
           phone TEXT PRIMARY KEY,
           _id TEXT NOT NULL UNIQUE,
-          name TEXT NOT NULL,
-          last_name TEXT NOT NULL
+          name TEXT NOT NULL
         );
         ''';
 
