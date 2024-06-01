@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:manager/screens/home.dart';
 import 'package:manager/theme.dart';
+import 'package:manager/utils/text_theme.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 Future<void> main() async {
@@ -12,20 +13,22 @@ Future<void> main() async {
     sqfliteFfiInit();
     databaseFactory = databaseFactoryFfi;
   }
-  runApp(const ProviderScope(child: MyApp()));
+  runApp(const ProviderScope(child: Manager()));
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class Manager extends StatelessWidget {
+  const Manager({super.key});
 
   @override
   Widget build(BuildContext context) {
+    TextTheme textTheme = createTextTheme(context, "Inter", "Roboto");
+    MaterialTheme theme = MaterialTheme(textTheme);
     return MaterialApp(
-        title: 'Flutter Demo',
+        title: 'Manager',
         debugShowCheckedModeBanner: false,
-        theme: ManagerTheme().theme,
-        darkTheme: ThemeData.dark(),
-        themeMode: ThemeMode.system,
+        theme: theme.light(),
+        darkTheme: theme.dark(),
+        themeMode: ThemeMode.dark,
         home: const HomeScreen());
   }
 }

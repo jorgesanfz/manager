@@ -43,6 +43,7 @@ dependencies:
   uuid: ^4.4.0
   flutter_riverpod: ^2.5.1
   i18n: ^4.1.0
+  google_fonts: 6.1.0
 
 dev_dependencies:
   flutter_test:
