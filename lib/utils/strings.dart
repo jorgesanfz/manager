@@ -54,13 +54,13 @@ class Strings {
       'Client': 'Client',
       'Worker': 'Worker',
       'Date': 'Date',
-      'Location': 'Location',
+      'Duration': 'Duration',
     },
     'es': {
       'Client': 'Cliente',
+      'Duration': 'Duración',
       'Worker': 'Trabajador',
       'Date': 'Fecha',
-      'Location': 'Ubicación',
     }
   };
 

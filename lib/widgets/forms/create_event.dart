@@ -22,16 +22,24 @@ class CreateEventWidget extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final eventController = ref.read(eventControllerProvider);
+    final currentLang = Strings().currentLang;
+
+    final controllersOg = {
+      Strings.eventFields[currentLang]['Client'].toString(): _clientController,
+      Strings.eventFields[currentLang]['Duration'].toString():
+          _durationController,
+      Strings.eventFields[currentLang]['Worker'].toString(): _workerController,
+    };
+
     print(date);
+
     final controllers = workerPhone == null
-        ? {
-            'Client Phone': _clientController,
-            'Worker Phone': _workerController,
-            'Duration': _durationController,
-          }
+        ? controllersOg
         : {
-            'Client Phone': _clientController,
-            'Duration': _durationController,
+            Strings.eventFields[currentLang]['Client'].toString():
+                _clientController,
+            Strings.eventFields[currentLang]['Duration'].toString():
+                _durationController,
           };
 
     return Scaffold(
