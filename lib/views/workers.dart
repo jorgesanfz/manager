@@ -16,30 +16,35 @@ class WorkersView extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: CenterTitleRow(
-          title: 'Workers',
+          title: 'Trabajadores',
           switchBack: () => Navigator.pop(context),
         ),
         automaticallyImplyLeading: false,
       ),
-      body: GridView.builder(
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 3,
+      body: Container(
+        margin: EdgeInsets.all(50),
+        child: GridView.builder(
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 3, // Number of cells in each row
+            childAspectRatio: 1.5,
+            crossAxisSpacing: 50,
+          ),
+          itemCount: workers.length,
+          itemBuilder: (context, index) {
+            final worker = workers[index];
+            return GestureDetector(
+              onTap: () => switchWorker(workers[index]),
+              child: Card(
+                child: Center(
+                  child: Text(
+                    worker.name,
+                    style: TextStyle(fontSize: 36),
+                  ),
+                ),
+              ),
+            );
+          },
         ),
-        itemCount: workers.length,
-        itemBuilder: (context, index) {
-          final worker = workers[index];
-          return Card(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: <Widget>[
-                TextButton(
-                    child: Text(worker.name),
-                    onPressed: () => switchWorker(workers[index])),
-                // Add more details about the worker here
-              ],
-            ),
-          );
-        },
       ),
     );
   }
