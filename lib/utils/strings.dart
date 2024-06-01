@@ -10,11 +10,11 @@ class Strings {
 
   static const Map<String, String> createWorker = {
     'en': 'Create Worker',
-    'es': 'Crear trabajador'
+    'es': 'Registrar trabajador'
   };
   static const Map<String, String> createClient = {
     'en': 'Create Client',
-    'es': 'Crear cliente'
+    'es': 'Registrar cliente'
   };
   static const Map<String, String> notifications = {
     'en': 'Notifications',
@@ -22,7 +22,7 @@ class Strings {
   };
   static const Map<String, String> createEvent = {
     'en': 'Create Event',
-    'es': 'Crear evento'
+    'es': 'Registrar evento'
   };
 
   static const Map<String, dynamic> workerFields = {
@@ -71,7 +71,7 @@ class Strings {
     },
     {
       'key': 'settings',
-      'title': {'en': "Settings", 'es': "Configuración"}
+      'title': {'en': "Settings", 'es': "Ajustes"}
     },
     {
       'key': 'events',
