@@ -9,7 +9,8 @@ This is a multi-platform application developed using Flutter. It includes featur
 - [x] Homepage
 - [x] Workers
 - [x] Create, read, update, and delete clients, workers, events.
-- [x] Light/dark theme.
+- [x] Light theme.
+- [ ] Dark theme.
 - [ ] Settings page
 - [ ] Services page
 - [ ] Clients page
