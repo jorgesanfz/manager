@@ -1,0 +1,98 @@
+class Strings {
+  String currentLang = 'es';
+
+  // singleton
+  static final Strings _instance = Strings._internal();
+  factory Strings() => _instance;
+  Strings._internal();
+
+  static const Map<String, String> createWorker = {
+    'en': 'Create Worker',
+    'es': 'Crear trabajador'
+  };
+  static const Map<String, String> createClient = {
+    'en': 'Create Client',
+    'es': 'Crear cliente'
+  };
+  static const Map<String, String> notifications = {
+    'en': 'Notifications',
+    'es': 'Notificaciones'
+  };
+  static const Map<String, String> createEvent = {
+    'en': 'Create Event',
+    'es': 'Crear evento'
+  };
+
+  static const Map<String, dynamic> workerFields = {
+    'en': {
+      'Name': 'Name',
+      'Phone': 'Phone',
+    },
+    'es': {
+      'Name': 'Nombre',
+      'Phone': 'Teléfono',
+    }
+  };
+
+  static const Map<String, dynamic> clientFields = {
+    'en': {
+      'Name': 'Name',
+      'Last Name': 'Last Name',
+      'Phone': 'Phone',
+    },
+    'es': {
+      'Name': 'Nombre',
+      'Last Name': 'Apellido',
+      'Phone': 'Teléfono',
+    }
+  };
+
+  static const Map<String, dynamic> eventFields = {
+    'en': {
+      'Client': 'Client',
+      'Worker': 'Worker',
+      'Date': 'Date',
+      'Location': 'Location',
+    },
+    'es': {
+      'Client': 'Cliente',
+      'Worker': 'Trabajador',
+      'Date': 'Fecha',
+      'Location': 'Ubicación',
+    }
+  };
+
+  String getLangString(String key, String lang) {
+    switch (key) {
+      case 'createWorker':
+        return createWorker[lang]!;
+      case 'createClient':
+        return createClient[lang]!;
+      case 'notifications':
+        return notifications[lang]!;
+      case 'createEvent':
+        return createEvent[lang]!;
+      default:
+        return '';
+    }
+  }
+
+  String getLangField(String key, String field, String lang) {
+    switch (key) {
+      case 'workerFields':
+        return workerFields[lang][field];
+      case 'clientFields':
+        return clientFields[lang][field];
+      case 'eventFields':
+        return eventFields[lang][field];
+      default:
+        return '';
+    }
+  }
+
+  void changeLang(String lang) {
+    if (lang == 'es' || lang == 'en') {
+      currentLang = lang;
+    }
+  }
+}
