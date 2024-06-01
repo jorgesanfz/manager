@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:manager/screens/home.dart';
+import 'package:manager/theme.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 Future<void> main() async {
@@ -22,10 +23,9 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
         title: 'Flutter Demo',
         debugShowCheckedModeBanner: false,
-        theme: ThemeData(
-          colorScheme: ColorScheme.fromSeed(seedColor: const Color.fromRGBO(0, 50, 50, 100)),
-          useMaterial3: true,
-        ),
+        theme: ManagerTheme().theme,
+        darkTheme: ThemeData.dark(),
+        themeMode: ThemeMode.system,
         home: const HomeScreen());
   }
 }

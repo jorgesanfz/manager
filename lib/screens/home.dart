@@ -52,21 +52,6 @@ class _HomeScreenState extends State<HomeScreen> {
                         context,
                         MaterialPageRoute(builder: (context) => screen['widget'] as Widget),
                       );
-                      /*Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (context) {
-                          return Scaffold(
-                            appBar: AppBar(
-                              leading: IconButton(
-                                icon: const Icon(Icons.arrow_back),
-                                onPressed: () => Navigator.pop(context),
-                              ),
-                              //title: Text('Screen Title'),
-                            ),
-                            body: screen['widget'] as Widget,
-                          );
-                        }),
-                      );*/
                     },
                     child: SizedBox(
                       width: constraints.maxWidth / 2 - 100,
