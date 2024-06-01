@@ -11,6 +11,7 @@ class CreateEventScreen extends ConsumerWidget {
   final _clientController = TextEditingController();
   final _workerController = TextEditingController();
   final _dateController = TextEditingController();
+  final _durationController = TextEditingController();
   final DateTime? date;
   final String? workerPhone;
 
@@ -24,9 +25,11 @@ class CreateEventScreen extends ConsumerWidget {
         ? {
             'Client Phone': _clientController,
             'Worker Phone': _workerController,
+            'Duration': _durationController,
           }
         : {
             'Client Phone': _clientController,
+            'Duration': _durationController,
           };
 
     return Scaffold(
@@ -38,7 +41,9 @@ class CreateEventScreen extends ConsumerWidget {
             id: Uuid().v4(),
             workerPhone: workerPhone ?? '',
             clientPhone: '',
-            date: date ?? DateTime.now()),
+            date: date ?? DateTime.now(),
+            duration: const Duration(minutes: 30),
+        ),
         onSubmit: (event) async {
           print(event.date);
           final newEvent = CalendarEventData(

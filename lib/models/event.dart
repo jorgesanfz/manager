@@ -5,14 +5,16 @@ class Event {
   final String clientPhone;
   final String workerPhone;
   final DateTime date;
-  String? location;
+  final Duration duration;
+  String? description;
 
   Event({
     required this.id,
     required this.clientPhone,
     required this.workerPhone,
     required this.date,
-    this.location,
+    required this.duration,
+    this.description,
   });
 
   Map<String, dynamic> toMap() {
@@ -21,7 +23,7 @@ class Event {
       'client_phone': clientPhone,
       'worker_phone': workerPhone,
       'date': date.toIso8601String(),
-      'location': location,
+      'description': description,
     };
   }
 
@@ -31,7 +33,8 @@ class Event {
       clientPhone: map['clientPhone'],
       workerPhone: map['worker_id'],
       date: DateTime.parse(map['date']),
-      location: map['location'],
+      duration: Duration(minutes: map['duration']),
+      description: map['description'],
     );
   }
 
