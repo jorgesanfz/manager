@@ -57,6 +57,10 @@ class WorkerScreenState extends State<WorkerScreen> {
             return const Center(child: Text('No workers found'));
           }
           return Scaffold(
+            appBar: AppBar(
+              toolbarHeight: 0,
+              backgroundColor: Theme.of(context).colorScheme.primary,
+            ),
             drawer: Drawer(
               width: MediaQuery.of(context).size.width / 10,
               shape: const RoundedRectangleBorder(
@@ -76,7 +80,7 @@ class WorkerScreenState extends State<WorkerScreen> {
                 WorkerView(worker: selectedWorker),
                 Positioned(
                   top: 2,
-                  left: 60,
+                  right: 100,
                   child: Builder(
                     // Add this
                     builder: (context) => TextButton(
@@ -89,7 +93,7 @@ class WorkerScreenState extends State<WorkerScreen> {
                 ),
                 Positioned(
                   top: 2,
-                  right: 60,
+                  right: 50,
                   child: Builder(
                     builder: (context) => TextButton(
                       onPressed: () {

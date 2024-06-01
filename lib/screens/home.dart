@@ -11,7 +11,6 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  int _currentIndex = 0;
   final strings = Strings();
 
   final screens = [
@@ -38,19 +37,22 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       body: LayoutBuilder(
         builder: (BuildContext context, BoxConstraints constraints) {
-          return Center(
-            child: Container(
-              margin: const EdgeInsets.all(20),
+          return Container(
+              margin: const EdgeInsets.all(50),
               width: constraints.maxWidth,
               height: constraints.maxHeight,
               child: Wrap(
-                spacing: 20, // space between rows
-                runSpacing: 20, // space between lines
+                spacing: 50, // space between rows
+                runSpacing: 50, // space between lines
                 alignment: WrapAlignment.center, // center the items
                 children: screens.map((screen) {
                   return GestureDetector(
                     onTap: () {
                       Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (context) => screen['widget'] as Widget),
+                      );
+                      /*Navigator.push(
                         context,
                         MaterialPageRoute(builder: (context) {
                           return Scaffold(
@@ -64,12 +66,12 @@ class _HomeScreenState extends State<HomeScreen> {
                             body: screen['widget'] as Widget,
                           );
                         }),
-                      );
+                      );*/
                     },
                     child: SizedBox(
-                      width: constraints.maxWidth / 2 - 50,
+                      width: constraints.maxWidth / 2 - 100,
                       // width of each item
-                      height: constraints.maxHeight / 2 - 50,
+                      height: constraints.maxHeight / 2 - 100,
                       // height of each item
                       child: Card(
                         shape: RoundedRectangleBorder(
@@ -98,7 +100,6 @@ class _HomeScreenState extends State<HomeScreen> {
                   );
                 }).toList(),
               ),
-            ),
           );
         },
       ),
