@@ -8,6 +8,7 @@ This is a multi-platform application developed using Flutter. It includes featur
 
 - [x] Create, read, update, and delete clients, workers, events.
 - [ ] Show events in calendar.
+- [ ] Add services to events.
 
 ## Localization
 
