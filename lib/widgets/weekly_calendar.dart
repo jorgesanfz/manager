@@ -39,7 +39,8 @@ class Calendar extends ConsumerWidget {
           endHour: 21,
           showHalfHours: true,
           timeLineWidth: MediaQuery.of(context).size.width * 0.05,
-          timeLineStringBuilder: (date, {secondaryDate}) => '${date.hour}:${date.minute < 10 ? '0${date.minute}' : date.minute}',
+          timeLineStringBuilder: (date, {secondaryDate}) =>
+              '${date.hour}:${date.minute < 10 ? '0${date.minute}' : date.minute}',
           heightPerMinute: 1.5,
           weekDayBuilder: (date) => Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -64,8 +65,8 @@ class Calendar extends ConsumerWidget {
             endDate: endDate,
             headerStringBuilder: (date, {secondaryDate}) => date.month ==
                     secondaryDate!.month
-                ? strings.month(date.month)
-                : '${strings.month(date.month)} - ${strings.month(secondaryDate.month)}',
+                ? strings.month(date.month).toLowerCase()
+                : '${strings.month(date.month).toLowerCase()} - ${strings.month(secondaryDate.month).toLowerCase()}',
             headerStyle: HeaderStyle(
               headerPadding: const EdgeInsets.symmetric(vertical: 5),
               headerTextStyle: theme.textTheme.headlineSmall,
@@ -86,7 +87,6 @@ class Calendar extends ConsumerWidget {
           liveTimeIndicatorSettings: LiveTimeIndicatorSettings(
             color: Theme.of(context).primaryColor.withBlue(250),
           ),
-
         ),
       ),
     );
