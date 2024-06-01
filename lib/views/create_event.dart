@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
 import '../models/event.dart';
-import '../widgets/calendar.dart';
+import '../widgets/weekly_calendar.dart';
 import '../widgets/create_form.dart';
 
 class CreateEventScreen extends ConsumerWidget {

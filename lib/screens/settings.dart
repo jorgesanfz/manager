@@ -12,7 +12,7 @@ class SettingsScreen extends StatelessWidget {
     RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(5),
     ),
-    const EdgeInsets.symmetric(vertical: 10, horizontal: 50)
+    const EdgeInsets.symmetric(vertical: 10, horizontal: 50),
   ];
 
   @override

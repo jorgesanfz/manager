@@ -36,7 +36,6 @@ class Calendar extends ConsumerWidget {
           ),
           startHour: 7,
           endHour: 21,
-          headerStyle: HeaderStyle(),
           showHalfHours: true,
           timeLineWidth: MediaQuery.of(context).size.width * 0.05,
           timeLineStringBuilder: (date, {secondaryDate}) => '${date.hour}:${date.minute < 10 ? '0${date.minute}' : date.minute}',
@@ -71,27 +70,9 @@ class Calendar extends ConsumerWidget {
               headerTextStyle: TextStyle(fontSize: 20),
               rightIconVisible: false,
               leftIconVisible: false,
+              titleAlign: TextAlign.center,
             ),
           ),
-
-          /*child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                IconButton(
-                  icon: Icon(Icons.arrow_back),
-                  onPressed: () => ,
-                ),
-                Text(
-                  '${startDate.day}/${startDate.month}/${startDate.year} - ${endDate.day}/${endDate.month}/${endDate.year}',
-                  style: TextStyle(fontSize: 20),
-                ),
-                IconButton(
-                  icon: Icon(Icons.arrow_forward),
-                  onPressed: () => {},
-                ),
-              ],
-            ),*/
-
           hourIndicatorSettings: HourIndicatorSettings(
             color: Theme.of(context).primaryColor.withOpacity(0.25),
           ),

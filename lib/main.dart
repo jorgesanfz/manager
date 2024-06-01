@@ -28,7 +28,7 @@ class Manager extends StatelessWidget {
         debugShowCheckedModeBanner: false,
         theme: theme.light(),
         darkTheme: theme.dark(),
-        themeMode: ThemeMode.dark,
+        themeMode: ThemeMode.light,
         home: const HomeScreen());
   }
 }
