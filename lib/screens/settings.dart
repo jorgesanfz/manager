@@ -17,7 +17,6 @@ class SettingsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final lang = strings.currentLang;
     return Scaffold(
       appBar: AppBar(
         title: Center(child: Text(strings.getTitleString('settings'))),
@@ -30,7 +29,7 @@ class SettingsScreen extends StatelessWidget {
               margin: cardStyle[1] as EdgeInsetsGeometry,
               shape: cardStyle[0] as RoundedRectangleBorder,
               child: ListTile(
-                title: Text(strings.getLangString('createWorker', lang)),
+                title: Text(strings.getLangTitle('createWorker')),
                 onTap: () {
                   Navigator.push(
                     context,
@@ -46,7 +45,7 @@ class SettingsScreen extends StatelessWidget {
               shape: cardStyle[0] as RoundedRectangleBorder,
               child: ListTile(
                 shape: cardStyle.first,
-                title: Text(strings.getLangString('createClient', lang)),
+                title: Text(strings.getTitleString('createClient')),
                 onTap: () {
                   Navigator.push(
                     context,
@@ -62,7 +61,7 @@ class SettingsScreen extends StatelessWidget {
               shape: cardStyle[0] as RoundedRectangleBorder,
               child: ListTile(
                 shape: cardStyle.first,
-                title: Text(strings.getLangString('notifications', lang)),
+                title: Text(strings.getTitleString('notifications')),
                 trailing: const CupertinoSwitch(
                   value: false,
                   onChanged: null,

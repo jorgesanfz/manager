@@ -28,7 +28,7 @@ class WorkerHandler extends ChangeNotifier {
         id: maps[i]['_id'],
         name: maps[i]['name'],
         phone: maps[i]['phone'],
-        color: Color(maps[i]['color']),
+        color: maps[i]['color'],
       );
     });
   }

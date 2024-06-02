@@ -8,6 +8,19 @@ class Strings {
 
   Strings._internal();
 
+  String createForm(String model) {
+    switch (model) {
+      case 'Worker':
+        return createWorker[currentLang]!;
+      case 'Client':
+        return createClient[currentLang]!;
+      case 'Event':
+        return createEvent[currentLang]!;
+      default:
+        return '';
+    }
+  }
+
   static const Map<String, String> createWorker = {
     'en': 'Create Worker',
     'es': 'Registrar trabajador'
@@ -16,52 +29,58 @@ class Strings {
     'en': 'Create Client',
     'es': 'Registrar cliente'
   };
-  static const Map<String, String> notifications = {
-    'en': 'Notifications',
-    'es': 'Notificaciones'
-  };
   static const Map<String, String> createEvent = {
     'en': 'Create Event',
     'es': 'Registrar evento'
   };
 
   static const Map<String, dynamic> workerFields = {
-    'en': {
-      'Name': 'Name',
-      'Phone': 'Phone',
+    'phone': {
+      'en': 'Phone',
+      'es': 'Teléfono',
     },
-    'es': {
-      'Name': 'Nombre',
-      'Phone': 'Teléfono',
-    }
+    'name': {
+      'en': 'Name',
+      'es': 'Nombre',
+    },
+    'color': {
+      'en': 'Color',
+      'es': 'Color',
+    },
   };
 
   static const Map<String, dynamic> clientFields = {
-    'en': {
-      'Name': 'Name',
-      'Last Name': 'Last Name',
-      'Phone': 'Phone',
+    'name': {
+      'en': 'Name',
+      'es': 'Nombre',
     },
-    'es': {
-      'Name': 'Nombre',
-      'Last Name': 'Apellido',
-      'Phone': 'Teléfono',
-    }
+    'lastName': {
+      'en': 'Last Name',
+      'es': 'Apellido',
+    },
+    'phone': {
+      'en': 'Phone',
+      'es': 'Teléfono',
+    },
   };
 
   static const Map<String, dynamic> eventFields = {
-    'en': {
-      'Client': 'Client',
-      'Worker': 'Worker',
-      'Date': 'Date',
-      'Duration': 'Duration',
+    'client': {
+      'en': 'Client',
+      'es': 'Cliente',
     },
-    'es': {
-      'Client': 'Cliente',
-      'Duration': 'Duración',
-      'Worker': 'Trabajador',
-      'Date': 'Fecha',
-    }
+    'worker': {
+      'en': 'Worker',
+      'es': 'Trabajador',
+    },
+    'date': {
+      'en': 'Date',
+      'es': 'Fecha',
+    },
+    'duration': {
+      'en': 'Duration',
+      'es': 'Duración',
+    },
   };
 
   static const Set<Map<String, dynamic>> homeTabContent = {
@@ -88,29 +107,27 @@ class Strings {
     return menu['title'][currentLang];
   }
 
-  String getLangString(String key, String lang) {
+  String getLangTitle(String key) {
     switch (key) {
       case 'createWorker':
-        return createWorker[lang]!;
+        return createWorker[currentLang]!;
       case 'createClient':
-        return createClient[lang]!;
-      case 'notifications':
-        return notifications[lang]!;
+        return createClient[currentLang]!;
       case 'createEvent':
-        return createEvent[lang]!;
+        return createEvent[currentLang]!;
       default:
         return '';
     }
   }
 
-  String getLangField(String key, String field, String lang) {
+  String getLangField(String key, String field) {
     switch (key) {
       case 'workerFields':
-        return workerFields[lang][field];
+        return workerFields[field][currentLang];
       case 'clientFields':
-        return clientFields[lang][field];
+        return clientFields[field][currentLang];
       case 'eventFields':
-        return eventFields[lang][field];
+        return eventFields[field][currentLang];
       default:
         return '';
     }

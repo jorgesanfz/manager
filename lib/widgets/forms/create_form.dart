@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:manager/models/worker.dart';
 
 class GenericForm<T> extends StatefulWidget {
   final T model;
@@ -6,6 +7,7 @@ class GenericForm<T> extends StatefulWidget {
   final Map<String, TextEditingController> controllers;
   final Widget? dateField;
   final Widget? workerField;
+  final Widget? colorField;
 
   const GenericForm({
     Key? key,
@@ -14,6 +16,7 @@ class GenericForm<T> extends StatefulWidget {
     required this.controllers,
     this.dateField,
     this.workerField,
+    this.colorField,
   }) : super(key: key);
 
   @override
@@ -31,27 +34,25 @@ class _GenericFormState<T> extends State<GenericForm<T>> {
           body: SingleChildScrollView(
             child: Center(
               child: Column(
-                mainAxisAlignment: MainAxisAlignment.start,
                 children: [
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Container(
-                        margin: EdgeInsets.only(top: 50),
-                        padding: EdgeInsets.all(10),
+                        margin: const EdgeInsets.only(top: 20),
+                        padding: const EdgeInsets.all(10),
                         width: MediaQuery.of(context).size.width / 2.5,
-                        height: MediaQuery.of(context).size.height / 2,
+                        height: MediaQuery.of(context).size.height / 1.5,
                         child: Column(
                           children: [
-                            Expanded(
-                              child: Column(
-                                children:
-                                    widget.controllers.entries.map((entry) {
-                                  return cell(entry);
-                                }).toList(),
-                              ),
+                            Column(
+                              children: widget.controllers.entries.map((entry) {
+                                return cell(entry);
+                              }).toList(),
                             ),
+                            if (T == Worker)
+                              Expanded(child: widget.colorField!),
                             if (widget.workerField != null)
                               Expanded(child: widget.workerField!),
                           ],

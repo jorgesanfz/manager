@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import '../services/database_helper.dart';
 import 'event.dart';
 
@@ -7,7 +5,7 @@ class Worker {
   final String id;
   final String name;
   final String phone;
-  final Color? color;
+  final int color;
   final Future<List<Event>> eventsFuture;
 
   Worker({required this.id, required this.name, required this.phone, required this.color})
@@ -22,16 +20,16 @@ class Worker {
       id: map['_id'],
       name: map['name'],
       phone: map['phone'],
-      color: Color(map['color']),
+      color: map['color'],
     );
   }
 
-  static Future<List<Event>> retrieveEvents(String name) async {
+  static Future<List<Event>> retrieveEvents(String phone) async {
     final List<Map<String, dynamic>> maps =
         await DatabaseHelper.instance.queryAll('events');
     final List<Event> events = [];
     for (int i = 0; i < maps.length; i++) {
-      if (maps[i]['worker_id'] == name) {
+      if (maps[i]['workerPhone'] == phone) {
         events.add(Event.fromMap(maps[i]));
       }
     }

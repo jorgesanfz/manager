@@ -1,4 +1,3 @@
-import 'package:calendar_view/calendar_view.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,10 +6,11 @@ import 'package:uuid/uuid.dart';
 import '../../models/event.dart';
 import '../../services/worker_handler.dart';
 import '../../utils/strings.dart';
-import '../calendars/weekly_calendar.dart';
 import 'create_form.dart';
 
 class CreateEventWidget extends ConsumerWidget {
+  final strings = Strings();
+
   final _clientController = TextEditingController();
   final _workerController = TextEditingController();
   final _dateController = TextEditingController();
@@ -22,14 +22,11 @@ class CreateEventWidget extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final eventController = ref.read(eventControllerProvider);
     final workersProvider = ref.watch(workerHandlerProvider);
-    final currentLang = Strings().currentLang;
 
     final controllers = {
-      Strings.eventFields[currentLang]['Client'].toString(): _clientController,
-      Strings.eventFields[currentLang]['Duration'].toString():
-          _durationController,
+      strings.getLangField('eventFields', 'client'): _clientController,
+      strings.getLangField('eventFields', 'worker'): _workerController,
     };
 
     return Scaffold(
@@ -64,7 +61,6 @@ class CreateEventWidget extends ConsumerWidget {
               ),
             ),
           );
-          print(newEvent.toMap());
           await newEvent.saveToDatabase();
         },
         controllers: controllers,
@@ -107,7 +103,8 @@ class CreateEventWidget extends ConsumerWidget {
                   },
                   use24hFormat: true,
                   minuteInterval: 30,
-                ))
+                ),
+              )
             : const SizedBox.shrink(),
       ),
     );

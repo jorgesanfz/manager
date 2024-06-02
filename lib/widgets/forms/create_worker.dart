@@ -1,11 +1,14 @@
+import 'package:flex_color_picker/flex_color_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:uuid/uuid.dart';
-import 'dart:ui';
 
+import '../../utils/strings.dart';
 import 'create_form.dart';
 import '../../models/worker.dart';
 
 class CreateWorkerScreen extends StatelessWidget {
+  final strings = Strings();
+
   final _nameController = TextEditingController();
   final _phoneController = TextEditingController();
   final _colorController = TextEditingController();
@@ -16,27 +19,35 @@ class CreateWorkerScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Create Worker'),
+        title: Text(strings.getLangTitle('createWorker')),
       ),
       body: GenericForm<Worker>(
         model: Worker(
+          id: '',
           name: '',
-          id: Uuid().v4(),
           phone: '',
-          color: Colors.blue,
+          color: Colors.blue.value,
         ),
         onSubmit: (worker) async {
           Worker wo = Worker(
-              name: _nameController.text,
-              id: Uuid().v4(),
-              phone: _phoneController.text,
-              color: Color(int.parse(_colorController.text)));
+            id: const Uuid().v4(),
+            name: _nameController.text,
+            phone: _phoneController.text,
+            color: int.parse(_colorController.text),
+          );
           await wo.saveToDatabase();
         },
         controllers: {
-          'Name': _nameController,
-          'Phone': _phoneController,
+          strings.getLangField('workerFields', 'name'): _nameController,
+          strings.getLangField('workerFields', 'phone'): _phoneController,
         },
+        colorField: ColorPicker(
+          color: Colors.blue,
+          onColorChanged: (Color color) {
+            _colorController.text = color.value.toString();
+          },
+          heading: const Text('Color'),
+        ),
       ),
     );
   }
