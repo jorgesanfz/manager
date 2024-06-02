@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../models/event.dart';
+import '../../services/worker_handler.dart';
 import '../../utils/strings.dart';
 import '../calendars/weekly_calendar.dart';
 import 'create_form.dart';
@@ -22,25 +23,14 @@ class CreateEventWidget extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final eventController = ref.read(eventControllerProvider);
+    final workersProvider = ref.watch(workerHandlerProvider);
     final currentLang = Strings().currentLang;
 
-    final controllersOg = {
+    final controllers = {
       Strings.eventFields[currentLang]['Client'].toString(): _clientController,
       Strings.eventFields[currentLang]['Duration'].toString():
           _durationController,
-      Strings.eventFields[currentLang]['Worker'].toString(): _workerController,
     };
-
-    print(date);
-
-    final controllers = workerPhone == null
-        ? controllersOg
-        : {
-            Strings.eventFields[currentLang]['Client'].toString():
-                _clientController,
-            Strings.eventFields[currentLang]['Duration'].toString():
-                _durationController,
-          };
 
     return Scaffold(
       appBar: AppBar(
@@ -48,27 +38,50 @@ class CreateEventWidget extends ConsumerWidget {
       ),
       body: GenericForm<Event>(
         model: Event(
-          id: Uuid().v4(),
+          id: const Uuid().v4(),
           workerPhone: workerPhone ?? '',
           clientPhone: '',
           date: date ?? DateTime.now(),
           duration: const Duration(minutes: 30),
         ),
         onSubmit: (event) async {
-          print(event.date);
           final newEvent = CalendarEventData(
-            title: event.clientPhone,
+            title: _clientController.text,
             date: date ?? event.date,
             startTime: event.date,
-            endTime: event.date.add(Duration(minutes: event.duration.inMinutes)),
+            endTime:
+                event.date.add(Duration(minutes: int.parse(_durationController.text))),
           );
           print(newEvent);
           eventController.add(newEvent);
           await event.saveToDatabase();
         },
         controllers: controllers,
+        workerField: workerPhone == null
+            ? SizedBox(
+                width: 400,
+                height: 400,
+                child: Column(
+                  children: [
+                    const Text('Trabajador'),
+                    CupertinoPicker(
+                      itemExtent: 50,
+                      onSelectedItemChanged: (index) {
+                        _workerController.text = 'worker $index';
+                      },
+                      children: List.generate(workersProvider.workers.length,
+                          (index) {
+                        return Center(
+                          child: Text(workersProvider.workers[index].name),
+                        );
+                      }),
+                    ),
+                  ],
+                ),
+              )
+            : const SizedBox.shrink(),
         dateField: date == null
-            ? Container(
+            ? SizedBox(
                 width: 400,
                 height: 400,
                 child: CupertinoDatePicker(

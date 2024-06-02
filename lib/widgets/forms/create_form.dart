@@ -5,6 +5,7 @@ class GenericForm<T> extends StatefulWidget {
   final Function(T) onSubmit;
   final Map<String, TextEditingController> controllers;
   final Widget? dateField;
+  final Widget? workerField;
 
   const GenericForm({
     Key? key,
@@ -12,6 +13,7 @@ class GenericForm<T> extends StatefulWidget {
     required this.onSubmit,
     required this.controllers,
     this.dateField,
+    this.workerField,
   }) : super(key: key);
 
   @override
@@ -36,16 +38,26 @@ class _GenericFormState<T> extends State<GenericForm<T>> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Container(
-                          margin: EdgeInsets.only(top: 50),
-                          padding: EdgeInsets.all(10),
-                          width: MediaQuery.of(context).size.width / 2.5,
-                          height: MediaQuery.of(context).size.height / 2,
-                          child: Column(
-                            children: widget.controllers.entries.map((entry) {
-                              return cell(entry);
-                            }).toList(),
-                          )),
-                      if (widget.dateField != null) widget.dateField!
+                        margin: EdgeInsets.only(top: 50),
+                        padding: EdgeInsets.all(10),
+                        width: MediaQuery.of(context).size.width / 2.5,
+                        height: MediaQuery.of(context).size.height / 2,
+                        child: Column(
+                          children: [
+                            Expanded(
+                              child: Column(
+                                children:
+                                    widget.controllers.entries.map((entry) {
+                                  return cell(entry);
+                                }).toList(),
+                              ),
+                            ),
+                            if (widget.workerField != null)
+                              Expanded(child: widget.workerField!),
+                          ],
+                        ),
+                      ),
+                      if (widget.dateField != null) widget.dateField!,
                     ],
                   ),
                 ],
