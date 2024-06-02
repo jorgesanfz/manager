@@ -1,11 +1,23 @@
+import 'package:flutter/cupertino.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sqflite/sqflite.dart';
 
 import 'package:manager/services/database_helper.dart';
 import 'package:manager/models/worker.dart';
 
-class WorkerHandler {
+class WorkerHandler extends ChangeNotifier {
   WorkerHandler._privateConstructor();
+
   static final WorkerHandler instance = WorkerHandler._privateConstructor();
+
+  late List<Worker> workers;
+  bool workersLoaded = false;
+
+  Future<void> initWorkers() async {
+    workers = await retrieveWorkers();
+    workersLoaded = true;
+    notifyListeners();
+  }
 
   Future<List<Worker>> retrieveWorkers() async {
     Database db = await DatabaseHelper.instance.database;
@@ -29,3 +41,6 @@ class WorkerHandler {
     );
   }
 }
+
+final workerHandlerProvider =
+    ChangeNotifierProvider((ref) => WorkerHandler.instance);

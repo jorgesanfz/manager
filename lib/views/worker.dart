@@ -21,55 +21,34 @@ class WorkerViewState extends State<WorkerView> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-        appBar: AppBar(
-          toolbarHeight: MediaQuery.of(context).size.height * 0.075,
-          title: CenterTitleRow(
-            title: widget.worker.name.toLowerCase(),
-            switchBack: widget.switchBack,
-            style: Theme.of(context)
-                .textTheme
-                .displayMedium
-                ?.copyWith(color: Theme.of(context).colorScheme.primary),
-          ),
-          automaticallyImplyLeading: false,
+      appBar: AppBar(
+        toolbarHeight: MediaQuery.of(context).size.height * 0.075,
+        title: CenterTitleRow(
+          title: widget.worker.name.toLowerCase(),
+          switchBack: widget.switchBack,
+          style: Theme.of(context)
+              .textTheme
+              .displayMedium
+              ?.copyWith(color: Theme.of(context).colorScheme.primary),
         ),
-        body: Calendar(worker: widget.worker),
-        floatingActionButton: Builder(
-          builder: (context) => FloatingActionButton(
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => CreateEventWidget(
-                    workerPhone: widget.worker.phone,
-                  ),
+        automaticallyImplyLeading: false,
+      ),
+      body: Calendar(worker: widget.worker),
+      floatingActionButton: Builder(
+        builder: (context) => FloatingActionButton(
+          onPressed: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => CreateEventWidget(
+                  workerPhone: widget.worker.phone,
                 ),
-              );
-            },
-            child: const Icon(Icons.add),
-          ),
-        ));
+              ),
+            );
+          },
+          child: const Icon(Icons.add),
+        ),
+      ),
+    );
   }
 }
-
-/*
-
-Positioned(
-  right: 0,
-  child: Builder(
-    builder: (context) => TextButton(
-      onPressed: () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) => CreateEventScreen(
-              workerPhone: widget.worker.phone,
-            ),
-          ),
-        );
-      },
-      child: const Icon(Icons.add, size: 36),
-    ),
-  ),
-),
- */
