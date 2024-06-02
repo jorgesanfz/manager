@@ -12,6 +12,7 @@ class EventsHandler {
     final List<Map<String, dynamic>> maps = await db.query('events');
 
     return List.generate(maps.length, (i) {
+      print(i);
       return Event(
         id: maps[i]['_id'],
         clientPhone: maps[i]['client_phone'],
@@ -31,8 +32,8 @@ class EventsHandler {
         id: maps[i]['_id'],
         clientPhone: maps[i]['client_phone'],
         workerPhone: maps[i]['worker_phone'],
-        date: maps[i]['date'],
-        duration: maps[i]['duration'],
+        date: DateTime.parse(maps[i]['date']),
+        duration: Duration(minutes: maps[i]['duration'] ?? 0),
       );
     });
   }

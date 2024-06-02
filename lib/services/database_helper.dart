@@ -32,7 +32,8 @@ class DatabaseHelper {
           client_phone TEXT NOT NULL,
           worker_phone TEXT NOT NULL,
           date TEXT NOT NULL,
-          location TEXT,
+          duration INTEGER NOT NULL,
+          description TEXT,
           FOREIGN KEY(worker_phone) REFERENCES workers(phone)
           FOREIGN KEY(client_phone) REFERENCES clients(phone)
         );
