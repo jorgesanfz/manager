@@ -18,8 +18,8 @@ class DayCalendar extends ConsumerWidget {
         .retrieveEvents()
         .then((value) => eventController.addAll(value
         .map((e) => CalendarEventData(
-      date: e.date,
-      //startTime: e.date,
+      date: e.date.withoutTime,
+      startTime: e.date,
       endTime: e.date.add(e.duration),
       title: e.id,
       description: e.description,

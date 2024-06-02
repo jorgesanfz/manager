@@ -24,6 +24,7 @@ class Event {
       'worker_phone': workerPhone,
       'date': date.toIso8601String(),
       'description': description,
+      'duration': duration.inMinutes,
     };
   }
 

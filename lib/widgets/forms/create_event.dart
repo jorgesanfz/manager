@@ -60,7 +60,7 @@ class CreateEventWidget extends ConsumerWidget {
             title: event.clientPhone,
             date: date ?? event.date,
             startTime: event.date,
-            endTime: event.date.add(const Duration(hours: 1)),
+            endTime: event.date.add(Duration(minutes: event.duration.inMinutes)),
           );
           print(newEvent);
           eventController.add(newEvent);
