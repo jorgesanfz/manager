@@ -11,23 +11,20 @@ Manager is a multi-platform application developed using Flutter. It includes fea
 - riverpod
 - sqflite
 - calendar_view
-- google_fonts
 
 ## TODO
 
 - [x] Homepage
-- [x] Workers
 - [x] CRUD clients, workers, events.
+- [x] Workers page
 - [x] Settings page
-- [ ] Services page
-- [ ] Clients page
-- [x] Show events in calendar.
 - [ ] Add services to events.
-- [ ] Localization (English, Spanish).
-- [x] Light theme.
-- [ ] Dark theme.
-- [x] Card images
+- [ ] Services page
+- [ ] Products page
+- [ ] Clients page
 - [ ] Moving cards menu: Workers/Clients, Services/Products
+- [x] Localization (English, Spanish)
+- [x] Light theme
 
 ## Future
 
