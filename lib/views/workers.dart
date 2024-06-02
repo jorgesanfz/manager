@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../models/worker.dart';
-import '../widgets/center_row_appbar.dart';
 
 class WorkersView extends StatelessWidget {
   final List<Worker> workers;

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../widgets/forms/create_event.dart';
 import '../../services/events_handler.dart';
 import '../../utils/strings.dart';
+import '../../models/event.dart';
 
 class DayCalendar extends ConsumerStatefulWidget {
   const DayCalendar({Key? key}) : super(key: key);
@@ -24,21 +25,24 @@ class _DayCalendarState extends ConsumerState {
     eventHandler.initEvents();
   }
 
+  CalendarEventData _createCalendarEvent(Event e) {
+    return CalendarEventData(
+      date: e.date.withoutTime,
+      startTime: e.date,
+      endTime: e.date.add(e.duration),
+      title: e.id,
+      description: e.description,
+    );
+  }
+
+
   @override
   Widget build(BuildContext context) {
     final eventProvider = ref.watch(eventsHandlerProvider);
     if (!eventProvider.eventsLoaded) {
       return const Center(child: CircularProgressIndicator());
     }
-    eventController.addAll(eventProvider.events
-        .map((e) => CalendarEventData(
-              date: e.date.withoutTime,
-              startTime: e.date,
-              endTime: e.date.add(e.duration),
-              title: e.id,
-              description: e.description,
-            ))
-        .toList());
+    eventController.addAll(eventProvider.events.map(_createCalendarEvent).toList());
 
     return CalendarControllerProvider(
       controller: eventController,
