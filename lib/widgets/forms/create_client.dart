@@ -3,7 +3,7 @@ import 'package:uuid/uuid.dart';
 
 import '../../models/client.dart';
 import '../../utils/strings.dart';
-import 'create_form.dart';
+import 'generic_form.dart';
 
 class CreateClientScreen extends StatelessWidget {
   final strings = Strings();

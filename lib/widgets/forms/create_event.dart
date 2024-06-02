@@ -6,7 +6,7 @@ import 'package:uuid/uuid.dart';
 import '../../models/event.dart';
 import '../../services/worker_handler.dart';
 import '../../utils/strings.dart';
-import 'create_form.dart';
+import 'generic_form.dart';
 
 class CreateEventWidget extends ConsumerWidget {
   final strings = Strings();

@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../utils/strings.dart';
-import 'create_form.dart';
+import 'generic_form.dart';
 import '../../models/worker.dart';
 
 class CreateWorkerScreen extends StatelessWidget {
