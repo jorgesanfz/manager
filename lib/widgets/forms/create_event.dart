@@ -45,16 +45,27 @@ class CreateEventWidget extends ConsumerWidget {
           duration: const Duration(minutes: 30),
         ),
         onSubmit: (event) async {
-          final newEvent = CalendarEventData(
+          final newEvent = Event(
+            id: event.id,
+            clientPhone: _clientController.text,
+            workerPhone: workerPhone ?? _workerController.text,
+            date: date ?? DateTime.parse(_dateController.text),
+            duration: Duration(minutes: int.parse(_durationController.text)),
             title: _clientController.text,
-            date: date ?? event.date,
-            startTime: event.date,
-            endTime:
-                event.date.add(Duration(minutes: int.parse(_durationController.text))),
+            startTime:
+                (date ?? DateTime.parse(_dateController.text)).minute > 30
+                    ? (date ?? DateTime.parse(_dateController.text))
+                        .copyWith(minute: 30)
+                    : (date ?? DateTime.parse(_dateController.text))
+                        .copyWith(minute: 0),
+            endTime: (date ?? DateTime.parse(_dateController.text)).add(
+              Duration(
+                minutes: int.parse(_durationController.text),
+              ),
+            ),
           );
-          print(newEvent);
-          eventController.add(newEvent);
-          await event.saveToDatabase();
+          print(newEvent.toMap());
+          await newEvent.saveToDatabase();
         },
         controllers: controllers,
         workerField: workerPhone == null

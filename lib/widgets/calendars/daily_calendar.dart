@@ -21,9 +21,9 @@ class DayCalendar extends ConsumerWidget {
             .map(
               (e) => CalendarEventData(
                 date: e.date.withoutTime,
-                startTime: e.date,
-                endTime: e.date.add(e.duration),
-                title: e.id,
+                startTime: e.startTime ?? e.date,
+                endTime: e.endTime ?? e.date.add(e.duration),
+                title: e.title ?? e.id,
                 description: e.description,
               ),
             )
