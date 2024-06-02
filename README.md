@@ -14,12 +14,13 @@ This is a multi-platform application developed using Flutter. It includes featur
 - [x] Settings page
 - [ ] Services page
 - [ ] Clients page
-- [ ] Show events in calendar.
+- [x] Show events in calendar.
 - [ ] Add services to events.
 - [ ] Localization (English, Spanish).
 - [x] Light theme.
 - [ ] Dark theme.
 - [x] Card images
+- [ ] Moving cards menu: Workers/Clients, Services/Products
 
 ## Future
 
