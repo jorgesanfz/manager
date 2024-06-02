@@ -100,6 +100,10 @@ class Strings {
       'key': 'services',
       'title': {'en': "Services & Products", 'es': "Servicios"}
     },
+    {
+      'key': 'clients',
+      'title': {'en': "Clients", 'es': "Clientes"}
+    }
   };
 
   String getTitleString(String key) {

@@ -1,8 +1,9 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:manager/utils/strings.dart';
 
-import '../widgets/forms/create_worker.dart';
+import '../widgets/forms/create_client.dart';
+import '/utils/strings.dart';
+import '/widgets/forms/create_worker.dart';
 
 class SettingsScreen extends StatelessWidget {
   SettingsScreen({super.key});
@@ -45,12 +46,12 @@ class SettingsScreen extends StatelessWidget {
               shape: cardStyle[0] as RoundedRectangleBorder,
               child: ListTile(
                 shape: cardStyle.first,
-                title: Text(strings.getTitleString('createClient')),
+                title: Text(strings.getLangTitle('createClient')),
                 onTap: () {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (context) => CreateWorkerScreen(),
+                      builder: (context) => CreateClientScreen(),
                     ),
                   );
                 },
@@ -61,7 +62,7 @@ class SettingsScreen extends StatelessWidget {
               shape: cardStyle[0] as RoundedRectangleBorder,
               child: ListTile(
                 shape: cardStyle.first,
-                title: Text(strings.getTitleString('notifications')),
+                title: const Text('Notifications'),
                 trailing: const CupertinoSwitch(
                   value: false,
                   onChanged: null,

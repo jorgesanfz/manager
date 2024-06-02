@@ -18,7 +18,7 @@ class CreateClientScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(strings.getTitleString('createClient')),
+        title: Text(strings.getLangTitle('createClient')),
       ),
       body: GenericForm<Client>(
         model: Client(
