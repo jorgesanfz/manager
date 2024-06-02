@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:manager/screens/services.dart';
 import 'package:manager/screens/settings.dart';
 import 'package:manager/screens/workers.dart';
 import 'package:manager/utils/strings.dart';
@@ -21,7 +22,7 @@ final screens = [
   {
     'title': 'services',
     'icon': Icons.shopping_cart,
-    'widget': Text('Productos'),
+    'widget': ServicesScreen(),
     'image': 'card_2.png'
   },
   {
@@ -47,83 +48,87 @@ class _HomeScreenState extends State<HomeScreen> {
             padding: const EdgeInsets.all(0),
             width: constraints.maxWidth,
             height: constraints.maxHeight,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                Wrap(
-                  direction: Axis.vertical,
-                  spacing: 20,
-                  alignment: WrapAlignment.center,
-                  children: screens.map((screen) {
-                    return GestureDetector(
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                              builder: (context) => screen['widget'] as Widget),
-                        );
-                      },
-                      child: Card(
-                        color: Theme.of(context)
-                            .colorScheme
-                            .onSurface
-                            .withOpacity(0.3),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        elevation: 0,
-                        child: Container(
-                          padding: const EdgeInsets.only(left: 24),
-                          decoration: BoxDecoration(
-                            image: DecorationImage(
-                              image: AssetImage(
-                                  'assets/images/${screen['image']}'),
-                              fit: BoxFit.cover,
-                              opacity: 0.8,
-                            ),
+            child: SingleChildScrollView(
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  Wrap(
+                    direction: Axis.vertical,
+                    spacing: 20,
+                    alignment: WrapAlignment.center,
+                    children: screens.map((screen) {
+                      return GestureDetector(
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                                builder: (context) =>
+                                    screen['widget'] as Widget),
+                          );
+                        },
+                        child: Card(
+                          color: Theme.of(context)
+                              .colorScheme
+                              .onSurface
+                              .withOpacity(0.3),
+                          shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(20),
                           ),
-                          width: constraints.maxWidth / 4,
-                          // width of each item
-                          height: constraints.maxHeight / 3.5,
-                          // height of each item
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.start,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const SizedBox(height: 20),
-                              Text(
-                                strings
-                                    .getTitleString(screen['title'] as String),
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .headlineSmall
-                                    ?.copyWith(
-                                        color: Theme.of(context)
-                                            .colorScheme
-                                            .secondary,
-                                        fontWeight: FontWeight.bold),
+                          elevation: 0,
+                          child: Container(
+                            padding: const EdgeInsets.only(left: 24),
+                            decoration: BoxDecoration(
+                              image: DecorationImage(
+                                image: AssetImage(
+                                    'assets/images/${screen['image']}'),
+                                fit: BoxFit.cover,
+                                opacity: 0.8,
                               ),
-                              Icon(
-                                screen['icon'] as IconData,
-                                color: Theme.of(context)
-                                    .colorScheme
-                                    .tertiary,
-                                size: 80,
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            width: constraints.maxWidth / 4,
+                            // width of each item
+                            height: constraints.maxHeight / 3.5,
+                            // height of each item
+                            child: SingleChildScrollView(
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.start,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const SizedBox(height: 20),
+                                  Text(
+                                    strings.getTitleString(
+                                        screen['title'] as String),
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .headlineSmall
+                                        ?.copyWith(
+                                            color: Theme.of(context)
+                                                .colorScheme
+                                                .secondary,
+                                            fontWeight: FontWeight.bold),
+                                  ),
+                                  Icon(
+                                    screen['icon'] as IconData,
+                                    color:
+                                        Theme.of(context).colorScheme.tertiary,
+                                    size: 80,
+                                  ),
+                                ],
                               ),
-                            ],
+                            ),
                           ),
                         ),
-                      ),
-                    );
-                  }).toList(),
-                ),
-                Container(
-                    padding: const EdgeInsets.all(10),
-                    width: constraints.maxWidth / 3 * 2,
-                    height: constraints.maxHeight,
-                    child: DayCalendar())
-              ],
+                      );
+                    }).toList(),
+                  ),
+                  Container(
+                      padding: const EdgeInsets.all(10),
+                      width: constraints.maxWidth / 3 * 2,
+                      height: constraints.maxHeight,
+                      child: DayCalendar())
+                ],
+              ),
             ),
           );
         },

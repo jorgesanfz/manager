@@ -14,13 +14,6 @@ class WorkersView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: CenterTitleRow(
-          title: 'Trabajadores',
-          switchBack: () => Navigator.pop(context),
-        ),
-        automaticallyImplyLeading: false,
-      ),
       body: Container(
         margin: EdgeInsets.all(50),
         child: GridView.builder(

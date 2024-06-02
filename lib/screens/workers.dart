@@ -4,6 +4,7 @@ import 'package:manager/views/workers.dart';
 import '../views/worker.dart';
 import '../models/worker.dart';
 import '../services/worker_handler.dart';
+import '../widgets/center_row_appbar.dart';
 
 class WorkerScreen extends StatefulWidget {
   const WorkerScreen({Key? key}) : super(key: key);
@@ -62,13 +63,22 @@ class WorkerScreenState extends State<WorkerScreen> {
         } else {
           final workers = snapshot.data!;
           if (workers.isEmpty) {
-            return const Center(child: Text('No workers found'));
+            return Scaffold(
+              appBar: AppBar(
+                title: const Center(child: Text('Trabajadores')),
+              ),
+              body: const Center(
+                child: Text('No workers found'),
+              ),
+            );
           }
           return workerSelected
               ? WorkerView(worker: selectedWorker, switchBack: switchBack)
               : Scaffold(
                   appBar: AppBar(
-                    toolbarHeight: 0,
+                    title: const Center(
+                      child: Text('Trabajadores'),
+                    ),
                   ),
                   body: Material(
                     child: WorkersView(
