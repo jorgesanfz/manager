@@ -96,6 +96,8 @@ class EventsHandler extends ChangeNotifier {
         await db.query('events', where: 'date = ?', whereArgs: [date]);
 
     return List.generate(maps.length, (i) {
+      print(maps[i]['color']);
+      print(maps[i]['title']);
       return Event(
         id: maps[i]['_id'],
         clientPhone: maps[i]['client_phone'],

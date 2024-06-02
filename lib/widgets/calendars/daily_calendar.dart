@@ -30,11 +30,11 @@ class _DayCalendarState extends ConsumerState {
       date: e.date.withoutTime,
       startTime: e.date,
       endTime: e.date.add(e.duration),
-      title: e.id,
+      title: e.title ?? e.clientPhone,
       description: e.description,
+      color: Color(e.color!),
     );
   }
-
 
   @override
   Widget build(BuildContext context) {
@@ -42,7 +42,8 @@ class _DayCalendarState extends ConsumerState {
     if (!eventProvider.eventsLoaded) {
       return const Center(child: CircularProgressIndicator());
     }
-    eventController.addAll(eventProvider.events.map(_createCalendarEvent).toList());
+    eventController
+        .addAll(eventProvider.events.map(_createCalendarEvent).toList());
 
     return CalendarControllerProvider(
       controller: eventController,

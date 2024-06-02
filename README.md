@@ -23,6 +23,7 @@ Manager is a multi-platform application developed using Flutter. It includes fea
 - [ ] Services page
 - [ ] Products page
 - [ ] Clients page
+- [ ] Events window
 - [ ] Moving cards menu: Workers/Clients, Services/Products
 - [x] Localization (English, Spanish)
 - [ ] Themes

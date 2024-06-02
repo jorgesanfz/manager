@@ -25,8 +25,9 @@ class Calendar extends ConsumerWidget {
                 date: e.date.withoutTime,
                 startTime: e.date,
                 endTime: e.date.add(e.duration),
-                title: e.id,
+                title: e.title ?? e.clientPhone,
                 description: e.description,
+                color: Color(e.color!),
               ),
             )
             .toList()));

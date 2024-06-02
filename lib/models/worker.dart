@@ -37,6 +37,7 @@ class Worker {
   }
 
   Future<bool> saveToDatabase() async {
+    print(toMap());
     DatabaseHelper.instance.insert('workers', toMap());
     return true;
   }
