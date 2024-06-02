@@ -6,11 +6,11 @@ class Event {
   final String workerPhone;
   final DateTime date;
   final Duration duration;
+  String? title;
   String? description;
   DateTime? startTime;
   DateTime? endTime;
   DateTime? endDate;
-  String? title;
 
   Event({
     required this.id,
@@ -18,11 +18,11 @@ class Event {
     required this.workerPhone,
     required this.date,
     required this.duration,
+    this.title,
     this.description,
     this.startTime,
     this.endTime,
     this.endDate,
-    this.title,
   });
 
   Map<String, dynamic> toMap() {
@@ -64,12 +64,11 @@ class Event {
 
   Future<bool> saveToDatabase() async {
     final List<Map<String, dynamic>> maps =
-        await DatabaseHelper.instance.queryAll('events');
-    for (int i = 0; i < maps.length; i++) {
-      if (maps[i]['worker_phone'] == workerPhone &&
-          DateTime.parse(maps[i]['date']).isAtSameMomentAs(date)) {
-        return false;
-      }
+    await DatabaseHelper.instance.queryAll('events');
+    if (maps.any((map) =>
+    map['worker_phone'] == workerPhone &&
+        DateTime.parse(map['date']).isAtSameMomentAs(date))) {
+      return false;
     }
     DatabaseHelper.instance.insert('events', toMap());
     return true;
