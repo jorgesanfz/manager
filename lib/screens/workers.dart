@@ -18,6 +18,12 @@ class _WorkerScreenState extends ConsumerState<WorkerScreen> {
   final workerHandler = WorkerHandler.instance;
   bool workerSelected = false;
 
+  @override
+  void initState() {
+    super.initState();
+    workerHandler.initWorkers();
+  }
+
   void switchWorker(Worker worker) {
     setState(() {
       selectedWorker = worker;
