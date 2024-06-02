@@ -2,6 +2,7 @@ import 'package:calendar_view/calendar_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:manager/models/worker.dart';
+import 'package:manager/services/events_handler.dart';
 import 'package:manager/widgets/forms/create_event.dart';
 
 import '../../utils/strings.dart';
@@ -16,6 +17,17 @@ class Calendar extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final eventController = ref.watch(eventControllerProvider);
     final theme = Theme.of(context);
+    EventsHandler.instance
+        .retrieveByWorker(worker.phone)
+        .then((value) => eventController.addAll(value
+            .map((e) => CalendarEventData(
+                  date: e.date,
+                  startTime: e.date,
+                  endTime: e.date.add(e.duration),
+                  title: e.id,
+                  description: e.description,
+                ))
+            .toList()));
 
     return CalendarControllerProvider(
       controller: eventController,

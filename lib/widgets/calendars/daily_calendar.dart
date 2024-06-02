@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:manager/widgets/forms/create_event.dart';
 
+import '../../services/events_handler.dart';
 import '../../utils/strings.dart';
 
 class DayCalendar extends ConsumerWidget {
@@ -13,6 +14,17 @@ class DayCalendar extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final eventController = ref.watch(eventControllerProvider);
+    EventsHandler.instance
+        .retrieveEvents()
+        .then((value) => eventController.addAll(value
+        .map((e) => CalendarEventData(
+      date: e.date,
+      //startTime: e.date,
+      endTime: e.date.add(e.duration),
+      title: e.id,
+      description: e.description,
+    ))
+        .toList()));
 
     return CalendarControllerProvider(
       controller: eventController,

@@ -39,6 +39,14 @@ class Event {
   }
 
   Future<bool> saveToDatabase() async {
+    final List<Map<String, dynamic>> maps =
+        await DatabaseHelper.instance.queryAll('events');
+    for (int i = 0; i < maps.length; i++) {
+      if (maps[i]['worker_phone'] == workerPhone &&
+          DateTime.parse(maps[i]['date']).isAtSameMomentAs(date)) {
+        return false;
+      }
+    }
     DatabaseHelper.instance.insert('events', toMap());
     return true;
   }
