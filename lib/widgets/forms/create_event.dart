@@ -3,10 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
-import '../../models/event.dart';
-import '../../models/worker.dart';
-import '../../services/worker_handler.dart';
-import '../../utils/strings.dart';
+import '/models/event.dart';
+import '/models/worker.dart';
+import '/services/worker_handler.dart';
+import '/utils/strings.dart';
 import 'generic_form.dart';
 
 class CreateEventWidget extends ConsumerWidget {
@@ -44,6 +44,7 @@ class CreateEventWidget extends ConsumerWidget {
           date: date ?? DateTime.now(),
           duration: const Duration(minutes: 30),
           color: worker?.color ?? Colors.blue.value,
+          title: '',
         ),
         onSubmit: (event) async {
           final newEvent = Event(

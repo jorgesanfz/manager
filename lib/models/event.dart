@@ -1,3 +1,5 @@
+import 'package:manager/services/events_handler.dart';
+
 import '../services/database_helper.dart';
 
 class Event {
@@ -19,7 +21,7 @@ class Event {
     required this.workerPhone,
     required this.date,
     required this.duration,
-    this.title,
+    required this.title,
     this.description,
     this.startTime,
     this.endTime,
@@ -67,15 +69,7 @@ class Event {
   }
 
   Future<bool> saveToDatabase() async {
-    final List<Map<String, dynamic>> maps =
-    await DatabaseHelper.instance.queryAll('events');
-    if (maps.any((map) =>
-    map['worker_phone'] == workerPhone &&
-        DateTime.parse(map['date']).isAtSameMomentAs(date))) {
-      return false;
-    }
-    DatabaseHelper.instance.insert('events', toMap());
-    return true;
+    return EventsHandler.instance.insertEvent(this);
   }
 
   Future<bool> deleteFromDatabase() async {

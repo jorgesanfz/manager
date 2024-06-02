@@ -19,6 +19,18 @@ class EventsHandler extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<bool> insertEvent(Event event) async {
+    for (var e in events) {
+      if (e.date == event.date && e.workerPhone == event.workerPhone) {
+        return false;
+      }
+    }
+    await DatabaseHelper.instance.insert('events', event.toMap());
+    events.add(event);
+    notifyListeners();
+    return true;
+  }
+
   Future<List<Event>> retrieveEvents() async {
     Database db = await DatabaseHelper.instance.database;
     final List<Map<String, dynamic>> maps = await db.query('events');
@@ -30,6 +42,20 @@ class EventsHandler extends ChangeNotifier {
         workerPhone: maps[i]['worker_phone'],
         date: DateTime.parse(maps[i]['date']),
         duration: Duration(minutes: maps[i]['duration'] ?? 0),
+        title: maps[i]['title'],
+        description: maps[i]['description'],
+        color: maps[i]['color'],
+        startTime: maps[i]['start_time'] != null
+            ? DateTime.parse(maps[i]['start_time'])
+            : DateTime.parse(maps[i]['date']),
+        endTime: maps[i]['end_time'] != null
+            ? DateTime.parse(maps[i]['end_time'])
+            : DateTime.parse(maps[i]['date']).add(
+                Duration(minutes: maps[i]['duration'] ?? 0),
+              ),
+        endDate: maps[i]['end_date'] != null
+            ? DateTime.parse(maps[i]['end_date'])
+            : DateTime.parse(maps[i]['date']),
       );
     });
   }
@@ -46,6 +72,20 @@ class EventsHandler extends ChangeNotifier {
         workerPhone: maps[i]['worker_phone'],
         date: DateTime.parse(maps[i]['date']),
         duration: Duration(minutes: maps[i]['duration'] ?? 0),
+        title: maps[i]['title'],
+        description: maps[i]['description'],
+        color: maps[i]['color'],
+        startTime: maps[i]['start_time'] != null
+            ? DateTime.parse(maps[i]['start_time'])
+            : DateTime.parse(maps[i]['date']),
+        endTime: maps[i]['end_time'] != null
+            ? DateTime.parse(maps[i]['end_time'])
+            : DateTime.parse(maps[i]['date']).add(
+                Duration(minutes: maps[i]['duration'] ?? 0),
+              ),
+        endDate: maps[i]['end_date'] != null
+            ? DateTime.parse(maps[i]['end_date'])
+            : DateTime.parse(maps[i]['date']),
       );
     });
   }
@@ -62,6 +102,12 @@ class EventsHandler extends ChangeNotifier {
         workerPhone: maps[i]['worker_phone'],
         date: maps[i]['date'],
         duration: maps[i]['duration'],
+        title: maps[i]['title'],
+        description: maps[i]['description'],
+        color: maps[i]['color'],
+        startTime: maps[i]['start_time'],
+        endTime: maps[i]['end_time'],
+        endDate: maps[i]['end_date'],
       );
     });
   }
