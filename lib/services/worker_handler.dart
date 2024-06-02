@@ -7,7 +7,6 @@ import 'package:manager/models/worker.dart';
 
 class WorkerHandler extends ChangeNotifier {
   WorkerHandler._privateConstructor();
-
   static final WorkerHandler instance = WorkerHandler._privateConstructor();
 
   late List<Worker> workers;

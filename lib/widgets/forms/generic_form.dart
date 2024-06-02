@@ -50,7 +50,8 @@ class _GenericFormState<T> extends State<GenericForm<T>> {
                             return cell(context, entry);
                           }).toList(),
                         ),
-                        if (T == Worker) Expanded(child: widget.colorField!),
+                        if (T == Worker)
+                          Expanded(child: widget.colorField!),
                         if (widget.workerField != null)
                           Expanded(child: widget.workerField!),
                       ],

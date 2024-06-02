@@ -126,7 +126,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       padding: const EdgeInsets.all(10),
                       width: constraints.maxWidth / 3 * 2,
                       height: constraints.maxHeight,
-                      child: DayCalendar())
+                      child: const DayCalendar())
                 ],
               ),
             ),

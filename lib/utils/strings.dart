@@ -81,6 +81,10 @@ class Strings {
       'en': 'Duration',
       'es': 'Duración',
     },
+    'title': {
+      'en': 'Title',
+      'es': 'Título',
+    },
   };
 
   static const Set<Map<String, dynamic>> homeTabContent = {

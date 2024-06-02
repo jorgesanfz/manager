@@ -16,11 +16,11 @@ class CreateEventWidget extends ConsumerWidget {
   final _workerController = TextEditingController();
   final _dateController = TextEditingController();
   final _durationController = TextEditingController();
+  final _titleController = TextEditingController();
   final Worker? worker;
   final DateTime? date;
 
-  CreateEventWidget({Key? key, this.worker, this.date})
-      : super(key: key);
+  CreateEventWidget({Key? key, this.worker, this.date}) : super(key: key);
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -28,7 +28,8 @@ class CreateEventWidget extends ConsumerWidget {
 
     final controllers = {
       strings.getLangField('eventFields', 'client'): _clientController,
-      strings.getLangField('eventFields', 'worker'): _workerController,
+      strings.getLangField('eventFields', 'duration'): _durationController,
+      strings.getLangField('eventFields', 'title'): _titleController,
     };
 
     return Scaffold(
@@ -51,7 +52,7 @@ class CreateEventWidget extends ConsumerWidget {
             workerPhone: worker?.phone ?? _workerController.text,
             date: date ?? DateTime.parse(_dateController.text),
             duration: Duration(minutes: int.parse(_durationController.text)),
-            title: _clientController.text,
+            title: _titleController.text,
             startTime:
                 (date ?? DateTime.parse(_dateController.text)).minute > 30
                     ? (date ?? DateTime.parse(_dateController.text))
@@ -63,7 +64,9 @@ class CreateEventWidget extends ConsumerWidget {
                 minutes: int.parse(_durationController.text),
               ),
             ),
+            color: event.color,
           );
+          print(newEvent.color);
           await newEvent.saveToDatabase();
         },
         controllers: controllers,

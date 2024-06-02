@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:calendar_view/calendar_view.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,27 +6,39 @@ import '../../widgets/forms/create_event.dart';
 import '../../services/events_handler.dart';
 import '../../utils/strings.dart';
 
-class DayCalendar extends ConsumerWidget {
-  final strings = Strings();
-
-  DayCalendar({super.key});
+class DayCalendar extends ConsumerStatefulWidget {
+  const DayCalendar({Key? key}) : super(key: key);
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final eventController = ref.watch(eventControllerProvider);
-    EventsHandler.instance
-        .retrieveEvents()
-        .then((value) => eventController.addAll(value
-            .map(
-              (e) => CalendarEventData(
-                date: e.date.withoutTime,
-                startTime: e.startTime ?? e.date,
-                endTime: e.endTime ?? e.date.add(e.duration),
-                title: e.title ?? e.id,
-                description: e.description,
-              ),
-            )
-            .toList()));
+  _DayCalendarState createState() => _DayCalendarState();
+}
+
+class _DayCalendarState extends ConsumerState {
+  final strings = Strings();
+  final eventHandler = EventsHandler.instance;
+  final eventController = EventController();
+
+  @override
+  void initState() {
+    super.initState();
+    eventHandler.initEvents();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final eventProvider = ref.watch(eventsHandlerProvider);
+    if (!eventProvider.eventsLoaded) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    eventController.addAll(eventProvider.events
+        .map((e) => CalendarEventData(
+              date: e.date.withoutTime,
+              startTime: e.date,
+              endTime: e.date.add(e.duration),
+              title: e.id,
+              description: e.description,
+            ))
+        .toList());
 
     return CalendarControllerProvider(
       controller: eventController,
@@ -100,6 +111,3 @@ class DayCalendar extends ConsumerWidget {
     );
   }
 }
-
-final eventControllerProvider =
-    Provider<EventController>((ref) => EventController());
