@@ -4,7 +4,14 @@
 
 ## Description
 
-This is a multi-platform application developed using Flutter. It includes features for creating and managing workers, clients, events and services.
+Manager is a multi-platform application developed using Flutter. It includes features for creating and managing workers, clients, events and services.
+
+## Dependencies
+
+- riverpod
+- sqflite
+- calendar_view
+- google_fonts
 
 ## TODO
 
