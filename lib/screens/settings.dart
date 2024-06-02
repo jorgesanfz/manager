@@ -57,18 +57,6 @@ class SettingsScreen extends StatelessWidget {
                 },
               ),
             ),
-            Card(
-              margin: cardStyle[1] as EdgeInsetsGeometry,
-              shape: cardStyle[0] as RoundedRectangleBorder,
-              child: ListTile(
-                shape: cardStyle.first,
-                title: const Text('Notifications'),
-                trailing: const CupertinoSwitch(
-                  value: false,
-                  onChanged: null,
-                ),
-              ),
-            ),
           ],
         ),
       ),

@@ -42,6 +42,14 @@ class CreateWorkerScreen extends StatelessWidget {
           strings.getLangField('workerFields', 'phone'): _phoneController,
         },
         colorField: ColorPicker(
+          enableShadesSelection: false,
+          pickersEnabled: const <ColorPickerType, bool>{
+            ColorPickerType.primary: true,
+            ColorPickerType.accent: false,
+            ColorPickerType.bw: false,
+            ColorPickerType.custom: false,
+            ColorPickerType.wheel: false,
+          },
           color: Colors.blue,
           onColorChanged: (Color color) {
             _colorController.text = color.value.toString();

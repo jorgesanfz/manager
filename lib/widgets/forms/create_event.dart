@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../models/event.dart';
+import '../../models/worker.dart';
 import '../../services/worker_handler.dart';
 import '../../utils/strings.dart';
 import 'generic_form.dart';
@@ -15,10 +16,11 @@ class CreateEventWidget extends ConsumerWidget {
   final _workerController = TextEditingController();
   final _dateController = TextEditingController();
   final _durationController = TextEditingController();
+  final Worker? worker;
   final DateTime? date;
-  final String? workerPhone;
 
-  CreateEventWidget({Key? key, this.workerPhone, this.date}) : super(key: key);
+  CreateEventWidget({Key? key, this.worker, this.date})
+      : super(key: key);
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -36,16 +38,17 @@ class CreateEventWidget extends ConsumerWidget {
       body: GenericForm<Event>(
         model: Event(
           id: const Uuid().v4(),
-          workerPhone: workerPhone ?? '',
           clientPhone: '',
+          workerPhone: worker?.phone ?? '',
           date: date ?? DateTime.now(),
           duration: const Duration(minutes: 30),
+          color: worker?.color ?? Colors.blue.value,
         ),
         onSubmit: (event) async {
           final newEvent = Event(
             id: event.id,
             clientPhone: _clientController.text,
-            workerPhone: workerPhone ?? _workerController.text,
+            workerPhone: worker?.phone ?? _workerController.text,
             date: date ?? DateTime.parse(_dateController.text),
             duration: Duration(minutes: int.parse(_durationController.text)),
             title: _clientController.text,
@@ -64,7 +67,7 @@ class CreateEventWidget extends ConsumerWidget {
           await newEvent.saveToDatabase();
         },
         controllers: controllers,
-        workerField: workerPhone == null
+        workerField: worker == null
             ? SizedBox(
                 width: 400,
                 height: 400,

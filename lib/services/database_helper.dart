@@ -13,7 +13,8 @@ class DatabaseHelper {
         CREATE TABLE workers (
           phone TEXT PRIMARY KEY,
           _id TEXT NOT NULL UNIQUE,
-          name TEXT NOT NULL
+          name TEXT NOT NULL,
+          color INTEGER NOT NULL
         );
         ''';
 
@@ -33,7 +34,12 @@ class DatabaseHelper {
           worker_phone TEXT NOT NULL,
           date TEXT NOT NULL,
           duration INTEGER NOT NULL,
+          title TEXT,
           description TEXT,
+          color INTEGER,
+          start_time TEXT,
+          end_time TEXT,
+          end_date TEXT,
           FOREIGN KEY(worker_phone) REFERENCES workers(phone)
           FOREIGN KEY(client_phone) REFERENCES clients(phone)
         );

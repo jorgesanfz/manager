@@ -41,7 +41,7 @@ class WorkerViewState extends State<WorkerView> {
               context,
               MaterialPageRoute(
                 builder: (context) => CreateEventWidget(
-                  workerPhone: widget.worker.phone,
+                  worker: widget.worker,
                 ),
               ),
             );

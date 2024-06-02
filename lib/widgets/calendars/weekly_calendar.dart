@@ -46,7 +46,7 @@ class Calendar extends ConsumerWidget {
             context,
             MaterialPageRoute(
               builder: (context) =>
-                  CreateEventWidget(workerPhone: worker.phone, date: date),
+                  CreateEventWidget(worker: worker, date: date),
             ),
           ),
           startHour: 7,

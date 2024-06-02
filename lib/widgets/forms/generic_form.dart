@@ -29,45 +29,36 @@ class _GenericFormState<T> extends State<GenericForm<T>> {
   @override
   Widget build(BuildContext context) {
     return Form(
-        key: _formKey,
-        child: Scaffold(
-          body: SingleChildScrollView(
-            child: Center(
-              child: Column(
+      key: _formKey,
+      child: Scaffold(
+        body: SingleChildScrollView(
+          child: Column(
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Container(
-                        margin: const EdgeInsets.only(top: 20),
-                        padding: const EdgeInsets.all(10),
-                        width: MediaQuery.of(context).size.width / 2.5,
-                        height: MediaQuery.of(context).size.height / 1.5,
-                        child: Column(
-                          children: [
-                            Column(
-                              children: widget.controllers.entries.map((entry) {
-                                return cell(entry);
-                              }).toList(),
-                            ),
-                            if (T == Worker)
-                              Expanded(child: widget.colorField!),
-                            if (widget.workerField != null)
-                              Expanded(child: widget.workerField!),
-                          ],
+                  Container(
+                    margin: const EdgeInsets.only(top: 20),
+                    padding: const EdgeInsets.all(10),
+                    width: MediaQuery.of(context).size.width / 2.5,
+                    height: MediaQuery.of(context).size.height / 1.5,
+                    child: Column(
+                      children: [
+                        Column(
+                          children: widget.controllers.entries.map((entry) {
+                            return cell(context, entry);
+                          }).toList(),
                         ),
-                      ),
-                      if (widget.dateField != null) widget.dateField!,
-                    ],
+                        if (T == Worker) Expanded(child: widget.colorField!),
+                        if (widget.workerField != null)
+                          Expanded(child: widget.workerField!),
+                      ],
+                    ),
                   ),
+                  if (widget.dateField != null) widget.dateField!,
                 ],
               ),
-            ),
-          ),
-          floatingActionButton: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
               FilledButton(
                 style: ButtonStyle(
                   minimumSize: MaterialStateProperty.all<Size>(Size(120, 50)),
@@ -96,17 +87,23 @@ class _GenericFormState<T> extends State<GenericForm<T>> {
               ),
             ],
           ),
-        ));
+        ),
+      ),
+    );
   }
 }
 
-Container cell(entry) {
+Container cell(context, entry) {
   return Container(
     margin: EdgeInsets.symmetric(vertical: 10),
     child: TextFormField(
       controller: entry.value,
       decoration: InputDecoration(
         labelText: entry.key,
+        filled: true,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+        ),
       ),
       validator: (value) {
         if (value == null || value.isEmpty) {
