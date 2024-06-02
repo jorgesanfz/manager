@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import '../services/database_helper.dart';
 import 'event.dart';
 
@@ -5,13 +7,14 @@ class Worker {
   final String id;
   final String name;
   final String phone;
+  final Color? color;
   final Future<List<Event>> eventsFuture;
 
-  Worker({required this.id, required this.name, required this.phone})
+  Worker({required this.id, required this.name, required this.phone, required this.color})
       : eventsFuture = retrieveEvents(phone);
 
   Map<String, dynamic> toMap() {
-    return {'_id': id, 'name': name, 'phone': phone};
+    return {'_id': id, 'name': name, 'phone': phone, 'color': color};
   }
 
   static Worker fromMap(Map<String, dynamic> map) {
@@ -19,6 +22,7 @@ class Worker {
       id: map['_id'],
       name: map['name'],
       phone: map['phone'],
+      color: Color(map['color']),
     );
   }
 
