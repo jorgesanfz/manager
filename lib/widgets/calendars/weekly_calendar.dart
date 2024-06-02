@@ -18,15 +18,17 @@ class Calendar extends ConsumerWidget {
     final eventController = ref.watch(eventControllerProvider);
     final theme = Theme.of(context);
     EventsHandler.instance
-        .retrieveByWorker(worker.phone)
+        .retrieveEvents()
         .then((value) => eventController.addAll(value
-            .map((e) => CalendarEventData(
-                  date: e.date,
-                  startTime: e.date,
-                  endTime: e.date.add(e.duration),
-                  title: e.id,
-                  description: e.description,
-                ))
+            .map(
+              (e) => CalendarEventData(
+                date: e.date.withoutTime,
+                startTime: e.date,
+                endTime: e.date.add(e.duration),
+                title: e.id,
+                description: e.description,
+              ),
+            )
             .toList()));
 
     return CalendarControllerProvider(

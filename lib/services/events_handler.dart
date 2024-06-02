@@ -12,7 +12,6 @@ class EventsHandler {
     final List<Map<String, dynamic>> maps = await db.query('events');
 
     return List.generate(maps.length, (i) {
-      print(i);
       return Event(
         id: maps[i]['_id'],
         clientPhone: maps[i]['client_phone'],

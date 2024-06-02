@@ -1,8 +1,9 @@
-import 'package:calendar_view/calendar_view.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:manager/widgets/forms/create_event.dart';
 
+import 'package:flutter/material.dart';
+import 'package:calendar_view/calendar_view.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../widgets/forms/create_event.dart';
 import '../../services/events_handler.dart';
 import '../../utils/strings.dart';
 
@@ -17,14 +18,16 @@ class DayCalendar extends ConsumerWidget {
     EventsHandler.instance
         .retrieveEvents()
         .then((value) => eventController.addAll(value
-        .map((e) => CalendarEventData(
-      date: e.date.withoutTime,
-      startTime: e.date,
-      endTime: e.date.add(e.duration),
-      title: e.id,
-      description: e.description,
-    ))
-        .toList()));
+            .map(
+              (e) => CalendarEventData(
+                date: e.date.withoutTime,
+                startTime: e.date,
+                endTime: e.date.add(e.duration),
+                title: e.id,
+                description: e.description,
+              ),
+            )
+            .toList()));
 
     return CalendarControllerProvider(
       controller: eventController,
