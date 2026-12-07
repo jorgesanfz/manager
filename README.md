@@ -1,44 +1,36 @@
-# manager
+# Salon Manager
 
-![Screenshot](main.png)
+A cross-platform Flutter app for managing a hair salon on **iPhone, iPad, Android phones, and Android tablets** (plus macOS & Web).
 
-## Description
+Reworked from the original `jorgesanfz/manager` repository with a fresh **Atelier Sage** Light & Dark Material 3 design, reactive Spanish/English localization, SQLite persistence, and dedicated phone and tablet layouts.
 
-Manager is a multi-platform application developed using Flutter. It includes features for creating and managing workers, clients, events and services.
+## Key Features
 
-## Dependencies
+- **Adaptive Phone & Tablet Experience**
+  - **Tablets (iPad / Android tablets):** Persistent `NavigationRail`, side-by-side **multi-stylist reception day grid**, weekly calendar view, wide-tablet contextual appointment inspector & daily revenue summary, and master-detail split views for Clients and Stylists.
+  - **Phones (iPhone / Android phones):** Bottom `NavigationBar`, compact weekly date strip, stylist filter chips, toggleable timeline & chronological list view, and draggable bottom-sheet editors.
+- **Agenda & Bookings**
+  - Tap any open 30-minute time slot to book directly for that time and stylist.
+  - Attach multiple salon **Services** to an appointment with automatic duration & price calculation.
+  - Stylist overlap conflict warnings and one-tap status progression (`Scheduled` → `Confirmed` → `In Progress` → `Completed`).
+- **Clients Directory**
+  - Live search by name, phone, or hair notes.
+  - Hair notes / color formula card, visit count, total spent, and full appointment history.
+- **Stylists (Team)**
+  - Stylist profiles with role/specialty, calendar accent colors, active status, daily counts, and personal schedules.
+- **Catalog (Services & Products)**
+  - Categorized salon services (Cut, Color, Styling, Treatments, Beard) and retail products with live `-` / `+` stock steppers and low-stock badges.
+- **Settings & Localization**
+  - Reactive **Español / English** switcher, **Light / Dark / System** themes, customizable salon name & opening hours, and demo data reset/clear tools.
 
-- riverpod
-- sqflite
-- calendar_view
+## Getting Started
 
-## TODO
+```bash
+flutter pub get
+flutter test
+flutter run
+```
 
-- [x] Homepage
-- [x] CRUD clients, workers, events.
-- [x] Workers page
-  - [ ] Redesign
-- [x] Settings page
-- [ ] Rework architecture
-- [ ] Add services to events.
-- [ ] Services page
-- [ ] Products page
-- [ ] Clients page
-- [ ] Events window
-- [ ] Moving cards menu: Workers/Clients, Services/Products
-- [x] Localization (English, Spanish)
-- [ ] Themes
-  - [ ] Light
-  - [ ] Dark
-
-## Future
-
-- Customizable card disposition
-
-## Localization
-
-The application supports English and Spanish languages. The language can be changed within the application settings.
-
-## Database Operations
-
-The application uses a SQLite database to store and manage data. It includes basic CRUD operations.
+- **Android:** `flutter run -d android` or `flutter build apk`
+- **iOS (iPhone & iPad):** Open on macOS with full Xcode + CocoaPods installed and run `flutter run -d ios`
+- **Web preview:** `flutter run -d chrome`
