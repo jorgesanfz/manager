@@ -25,7 +25,12 @@ class AppStrings {
   String get navShortSettings => t('CFG', 'SET');
 
   // Kinetic Mono / Quick-Pad labels
-  String get quickPadTitle => t('QUICK-PAD · 3 TOQUES', 'QUICK-PAD · 3 TAPS');
+  String get quickPadTitle => t('QUICK-PAD · RESERVA', 'QUICK-PAD · BOOKING');
+  String get dateAndTime => t('FECHA Y HORA', 'DATE & TIME');
+  String get treatmentsLabel => t('TRATAMIENTOS', 'TREATMENTS');
+  String get todayShort => t('HOY', 'TDY');
+  String get tomorrowShort => t('MAÑ', 'TMR');
+  String get busySlot => t('OCUP.', 'BUSY');
   String get quickBook => t('CITA RÁPIDA', 'QUICK BOOK');
   String get cashRegister => t('CAJA', 'CHECKOUT');
   String get freeSlot => t('HUECO LIBRE', 'OPEN SLOT');

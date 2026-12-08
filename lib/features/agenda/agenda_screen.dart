@@ -665,15 +665,18 @@ class _ModeButton extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
         decoration: BoxDecoration(
-          color: active ? k.ink : k.panel,
-          border: Border.all(color: k.line, width: 1.5),
+          color: active ? k.signal : k.panel,
+          border: Border.all(
+            color: active ? k.signal : k.softLine,
+            width: 1.5,
+          ),
         ),
         child: Text(
           label,
           style: KineticText.mono(
             size: 11,
             weight: FontWeight.w900,
-            color: active ? k.bg : k.ink,
+            color: active ? k.onSignal : k.ink,
           ),
         ),
       ),
@@ -697,15 +700,18 @@ class _StylistFilterKey extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final k = context.k;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return InkWell(
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         decoration: BoxDecoration(
-          color: selected ? k.ink : k.bg,
+          color: selected
+              ? k.signal.withValues(alpha: isDark ? 0.24 : 0.14)
+              : k.bg,
           border: Border.all(
-            color: selected ? k.ink : k.softLine,
-            width: 1.5,
+            color: selected ? k.signal : k.softLine,
+            width: selected ? 1.8 : 1.2,
           ),
         ),
         child: Row(
@@ -724,7 +730,7 @@ class _StylistFilterKey extends StatelessWidget {
               style: KineticText.mono(
                 size: 11,
                 weight: FontWeight.w900,
-                color: selected ? k.bg : k.ink,
+                color: selected ? k.signal : k.ink,
               ),
             ),
           ],
@@ -750,6 +756,7 @@ class _KineticWeekStrip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final k = context.k;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final weekStart = Formatters.startOfWeek(selectedDate);
     final today = DateTime.now();
 
@@ -770,11 +777,17 @@ class _KineticWeekStrip extends StatelessWidget {
                 margin: EdgeInsets.only(right: i == 6 ? 0 : 4),
                 padding: const EdgeInsets.symmetric(vertical: 6),
                 decoration: BoxDecoration(
-                  color: isSelected ? k.ink : k.panel,
+                  color: isSelected
+                      ? k.signal
+                      : (isToday
+                          ? k.signal.withValues(alpha: isDark ? 0.16 : 0.09)
+                          : k.panel),
                   border: Border.all(
                     color: isSelected
-                        ? k.ink
-                        : (isToday ? k.signal : k.softLine),
+                        ? k.signal
+                        : (isToday
+                            ? k.signal.withValues(alpha: 0.65)
+                            : k.softLine),
                     width: isToday || isSelected ? 1.5 : 1,
                   ),
                 ),
@@ -786,7 +799,9 @@ class _KineticWeekStrip extends StatelessWidget {
                       style: KineticText.mono(
                         size: 9.5,
                         weight: FontWeight.w800,
-                        color: isSelected ? k.bg.withValues(alpha: 0.7) : k.muted,
+                        color: isSelected
+                            ? k.onSignal.withValues(alpha: 0.85)
+                            : (isToday ? k.signal : k.muted),
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -796,7 +811,7 @@ class _KineticWeekStrip extends StatelessWidget {
                         size: 13.5,
                         weight: FontWeight.w900,
                         color: isSelected
-                            ? k.bg
+                            ? k.onSignal
                             : (isToday ? k.signal : k.ink),
                       ),
                     ),
@@ -805,7 +820,7 @@ class _KineticWeekStrip extends StatelessWidget {
                       width: 12,
                       height: 2,
                       color: hasBookings
-                          ? (isSelected ? k.signal : k.signal)
+                          ? (isSelected ? k.onSignal : k.signal)
                           : Colors.transparent,
                     ),
                   ],

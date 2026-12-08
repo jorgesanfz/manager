@@ -170,129 +170,147 @@ class KineticScheduleMatrix extends StatelessWidget {
         final isCancelled = !a.status.isActive;
 
         if (isNow) {
-          // Stark Inverted Solid-Ink NOW Hero Block
+          // Mineral Petrol Tinted NOW Focus Block (no harsh black slab!)
+          final isDark = Theme.of(context).brightness == Brightness.dark;
           return Material(
-            color: k.ink,
+            color: k.panel,
             child: InkWell(
               onTap: () => onTapAppointment(a),
               child: Container(
-                padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
+                  color: k.signal.withValues(alpha: isDark ? 0.16 : 0.08),
                   border: Border.all(
-                    color: isSelected ? k.signal : k.ink,
-                    width: isSelected ? 2 : 1.5,
+                    color: k.signal,
+                    width: isSelected ? 2.5 : 1.8,
                   ),
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 7, vertical: 3),
-                          color: k.signal,
-                          child: Text(
-                            '${strings.nowLabel} · ${Formatters.timeRange(a.startTime, a.durationMinutes)}',
-                            style: KineticText.mono(
-                              size: 10.5,
-                              weight: FontWeight.w900,
-                              color: k.onSignal,
-                            ),
-                          ),
-                        ),
-                        const Spacer(),
-                        Text(
-                          Formatters.price(a.totalPrice,
-                              symbol: currencySymbol),
-                          style: KineticText.mono(
-                            size: 15,
-                            weight: FontWeight.w900,
-                            color: k.bg,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 9),
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Expanded(
+                child: IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Container(width: 5, color: k.signal),
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.all(13),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
-                                (client?.fullName ?? a.title).toUpperCase(),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: KineticText.mono(
-                                  size: 15.5,
-                                  weight: FontWeight.w900,
-                                  color: k.bg,
-                                ),
+                              Row(
+                                children: [
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 7, vertical: 3),
+                                    color: k.signal,
+                                    child: Text(
+                                      '${strings.nowLabel} · ${Formatters.timeRange(a.startTime, a.durationMinutes)}',
+                                      style: KineticText.mono(
+                                        size: 10.5,
+                                        weight: FontWeight.w900,
+                                        color: k.onSignal,
+                                      ),
+                                    ),
+                                  ),
+                                  const Spacer(),
+                                  Text(
+                                    Formatters.price(a.totalPrice,
+                                        symbol: currencySymbol),
+                                    style: KineticText.mono(
+                                      size: 15,
+                                      weight: FontWeight.w900,
+                                      color: k.signal,
+                                    ),
+                                  ),
+                                ],
                               ),
-                              const SizedBox(height: 2),
-                              Text(
-                                '${a.title.toUpperCase()}${worker != null ? ' · ${worker.name.split(' ').first.toUpperCase()}' : ''}',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: KineticText.mono(
-                                  size: 11,
-                                  weight: FontWeight.w700,
-                                  color: k.bg.withValues(alpha: 0.78),
-                                ),
+                              const SizedBox(height: 9),
+                              Row(
+                                crossAxisAlignment: CrossAxisAlignment.end,
+                                children: [
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          (client?.fullName ?? a.title)
+                                              .toUpperCase(),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: KineticText.mono(
+                                            size: 15,
+                                            weight: FontWeight.w900,
+                                            color: k.ink,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 2),
+                                        Text(
+                                          '${a.title.toUpperCase()}${worker != null ? ' · ${worker.name.split(' ').first.toUpperCase()}' : ''}',
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: KineticText.mono(
+                                            size: 11,
+                                            weight: FontWeight.w700,
+                                            color: k.muted,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  if (a.status.nextStatus != null) ...[
+                                    const SizedBox(width: 8),
+                                    InkWell(
+                                      onTap: () => onQuickAdvance(a),
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 9, vertical: 6),
+                                        decoration: BoxDecoration(
+                                          color: k.panel,
+                                          border: Border.all(
+                                              color: k.signal, width: 1.5),
+                                        ),
+                                        child: Text(
+                                          '${strings.statusLabel(a.status.nextStatus!).toUpperCase()} →',
+                                          style: KineticText.mono(
+                                            size: 10,
+                                            weight: FontWeight.w900,
+                                            color: k.signal,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ],
                               ),
+                              if (client != null &&
+                                  client.hairNotes.isNotEmpty) ...[
+                                const SizedBox(height: 9),
+                                Container(
+                                  width: double.infinity,
+                                  padding: const EdgeInsets.only(top: 8),
+                                  decoration: BoxDecoration(
+                                    border: Border(
+                                      top: BorderSide(
+                                        color: k.signal.withValues(alpha: 0.28),
+                                      ),
+                                    ),
+                                  ),
+                                  child: Text(
+                                    client.hairNotes,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 11.5,
+                                      color: k.ink.withValues(alpha: 0.82),
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ],
-                          ),
-                        ),
-                        if (a.status.nextStatus != null) ...[
-                          const SizedBox(width: 8),
-                          InkWell(
-                            onTap: () => onQuickAdvance(a),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 9, vertical: 6),
-                              decoration: BoxDecoration(
-                                border: Border.all(
-                                    color: k.bg.withValues(alpha: 0.55),
-                                    width: 1.2),
-                              ),
-                              child: Text(
-                                '${strings.statusLabel(a.status.nextStatus!).toUpperCase()} →',
-                                style: KineticText.mono(
-                                  size: 10,
-                                  weight: FontWeight.w900,
-                                  color: k.bg,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                    if (client != null && client.hairNotes.isNotEmpty) ...[
-                      const SizedBox(height: 9),
-                      Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.only(top: 8),
-                        decoration: BoxDecoration(
-                          border: Border(
-                            top: BorderSide(
-                                color: k.bg.withValues(alpha: 0.2)),
-                          ),
-                        ),
-                        child: Text(
-                          client.hairNotes,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 11.5,
-                            color: k.bg.withValues(alpha: 0.84),
                           ),
                         ),
                       ),
                     ],
-                  ],
+                  ),
                 ),
               ),
             ),

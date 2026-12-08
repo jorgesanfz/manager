@@ -99,12 +99,21 @@ class AppointmentDetailPanel extends ConsumerWidget {
       mainAxisSize: isModal ? MainAxisSize.min : MainAxisSize.max,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // Inverted Solid-Ink Header strip
+        // Mineral Petrol tinted Header strip (no black slab)
         Container(
           padding: const EdgeInsets.fromLTRB(16, 14, 10, 14),
           decoration: BoxDecoration(
-            color: context.k.ink,
-            border: Border(bottom: BorderSide(color: context.k.line, width: 1.5)),
+            color: context.k.signal.withValues(
+              alpha: Theme.of(context).brightness == Brightness.dark
+                  ? 0.18
+                  : 0.09,
+            ),
+            border: Border(
+              bottom: BorderSide(
+                color: context.k.signal.withValues(alpha: 0.45),
+                width: 1.5,
+              ),
+            ),
           ),
           child: Row(
             children: [
@@ -128,7 +137,7 @@ class AppointmentDetailPanel extends ConsumerWidget {
                       style: KineticText.mono(
                         size: 13.5,
                         weight: FontWeight.w900,
-                        color: context.k.bg,
+                        color: context.k.ink,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -137,7 +146,7 @@ class AppointmentDetailPanel extends ConsumerWidget {
                       style: KineticText.mono(
                         size: 10.5,
                         weight: FontWeight.w700,
-                        color: context.k.bg.withValues(alpha: 0.78),
+                        color: context.k.muted,
                       ),
                     ),
                   ],
@@ -149,7 +158,7 @@ class AppointmentDetailPanel extends ConsumerWidget {
                   context,
                   existing: appointment,
                 ),
-                icon: Icon(Icons.edit_outlined, size: 19, color: context.k.bg),
+                icon: Icon(Icons.edit_outlined, size: 19, color: context.k.ink),
               ),
               if (isModal || onClose != null)
                 IconButton(
@@ -161,7 +170,7 @@ class AppointmentDetailPanel extends ConsumerWidget {
                       onClose?.call();
                     }
                   },
-                  icon: Icon(Icons.close, size: 19, color: context.k.bg),
+                  icon: Icon(Icons.close, size: 19, color: context.k.ink),
                 ),
             ],
           ),

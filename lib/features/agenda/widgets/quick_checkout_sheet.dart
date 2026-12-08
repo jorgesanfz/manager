@@ -47,12 +47,21 @@ class _QuickCheckoutSheet extends ConsumerWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // Top Bar
+        // Top Bar — Mineral Petrol tinted (no black slab)
         Container(
           padding: const EdgeInsets.fromLTRB(18, 14, 10, 14),
           decoration: BoxDecoration(
-            color: k.ink,
-            border: Border(bottom: BorderSide(color: k.line, width: 1.5)),
+            color: k.signal.withValues(
+              alpha: Theme.of(context).brightness == Brightness.dark
+                  ? 0.18
+                  : 0.09,
+            ),
+            border: Border(
+              bottom: BorderSide(
+                color: k.signal.withValues(alpha: 0.45),
+                width: 1.5,
+              ),
+            ),
           ),
           child: Row(
             children: [
@@ -75,13 +84,13 @@ class _QuickCheckoutSheet extends ConsumerWidget {
                   style: KineticText.mono(
                     size: 14,
                     weight: FontWeight.w900,
-                    color: k.bg,
+                    color: k.ink,
                   ),
                 ),
               ),
               IconButton(
                 onPressed: () => Navigator.of(context).pop(),
-                icon: Icon(Icons.close, color: k.bg, size: 20),
+                icon: Icon(Icons.close, color: k.ink, size: 20),
               ),
             ],
           ),

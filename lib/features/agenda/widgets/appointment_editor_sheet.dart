@@ -4,6 +4,7 @@ import 'package:uuid/uuid.dart';
 
 import '../../../core/l10n/app_strings.dart';
 import '../../../core/responsive/breakpoints.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../data/models/appointment.dart';
 import '../../../providers/salon_providers.dart';
@@ -259,36 +260,68 @@ class _AppointmentEditorSheetState
     final data = ref.watch(salonProvider);
     final settings = ref.watch(settingsProvider);
     final strings = AppStrings(settings.languageCode);
-    final scheme = Theme.of(context).colorScheme;
     final activeWorkers = data.workers.where((w) => w.active).toList();
     final workersList = activeWorkers.isNotEmpty ? activeWorkers : data.workers;
     final activeServices = data.services.where((s) => s.active).toList();
+    final k = context.k;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    // 7-day rolling strip + 30-min hour slots
+    final today = DateTime.now();
+    final todayNorm = DateTime(today.year, today.month, today.day);
+    final diff = _date.difference(todayNorm).inDays;
+    final stripOrigin = (diff < 0 || diff > 6)
+        ? _date.subtract(const Duration(days: 1))
+        : todayNorm;
+    final dateStrip =
+        List.generate(7, (i) => stripOrigin.add(Duration(days: i)));
+
+    final openH = settings.openHour.clamp(6, 20);
+    final closeH = settings.closeHour.clamp(openH + 1, 23);
+    final hourSlots = <TimeOfDay>[];
+    for (int h = openH; h < closeH; h++) {
+      hourSlots.add(TimeOfDay(hour: h, minute: 0));
+      hourSlots.add(TimeOfDay(hour: h, minute: 30));
+    }
 
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(20, 14, 12, 8),
+        Container(
+          padding: const EdgeInsets.fromLTRB(20, 14, 12, 12),
+          decoration: BoxDecoration(
+            color: k.signal.withValues(alpha: isDark ? 0.16 : 0.08),
+            border: Border(
+              bottom: BorderSide(
+                color: k.signal.withValues(alpha: 0.4),
+                width: 1.5,
+              ),
+            ),
+          ),
           child: Row(
             children: [
+              Container(width: 4, height: 22, color: k.signal),
+              const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  widget.existing != null
-                      ? strings.editAppointment
-                      : strings.newAppointment,
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
+                  (widget.existing != null
+                          ? strings.editAppointment
+                          : strings.newAppointment)
+                      .toUpperCase(),
+                  style: KineticText.mono(
+                    size: 14,
+                    weight: FontWeight.w900,
+                    color: k.ink,
+                  ),
                 ),
               ),
               IconButton(
                 onPressed: () => Navigator.of(context).pop(),
-                icon: const Icon(Icons.close),
+                icon: Icon(Icons.close, color: k.ink),
               ),
             ],
           ),
         ),
-        const Divider(height: 1),
         Flexible(
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(20),
@@ -297,7 +330,217 @@ class _AppointmentEditorSheetState
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // Client picker + Quick create
+                  // 01 · DATE & HOUR (First-class 1-tap strips on equal footing with treatments!)
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        '01 · ${strings.dateAndTime}',
+                        style: KineticText.mono(
+                          size: 11,
+                          weight: FontWeight.w900,
+                          color: k.signal,
+                        ),
+                      ),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          TextButton.icon(
+                            style: TextButton.styleFrom(
+                              visualDensity: VisualDensity.compact,
+                              foregroundColor: k.signal,
+                            ),
+                            onPressed: _pickDate,
+                            icon: const Icon(Icons.calendar_month_outlined,
+                                size: 15),
+                            label: Text(
+                              '${_date.day.toString().padLeft(2, '0')}/${_date.month.toString().padLeft(2, '0')}/${_date.year}',
+                              style: KineticText.mono(
+                                  size: 11, weight: FontWeight.w800),
+                            ),
+                          ),
+                          TextButton.icon(
+                            style: TextButton.styleFrom(
+                              visualDensity: VisualDensity.compact,
+                              foregroundColor: k.signal,
+                            ),
+                            onPressed: _pickTime,
+                            icon: const Icon(Icons.schedule, size: 15),
+                            label: Text(
+                              '${_time.hour.toString().padLeft(2, '0')}:${_time.minute.toString().padLeft(2, '0')}',
+                              style: KineticText.mono(
+                                  size: 11, weight: FontWeight.w800),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+
+                  // 1-Tap Date Strip
+                  SizedBox(
+                    height: 54,
+                    child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      itemCount: dateStrip.length,
+                      separatorBuilder: (_, __) => const SizedBox(width: 6),
+                      itemBuilder: (context, i) {
+                        final d = dateStrip[i];
+                        final selected = Formatters.isSameDay(d, _date);
+                        final isToday = Formatters.isSameDay(d, todayNorm);
+                        final isTomorrow = Formatters.isSameDay(
+                            d, todayNorm.add(const Duration(days: 1)));
+                        final label = isToday
+                            ? strings.todayShort
+                            : (isTomorrow
+                                ? strings.tomorrowShort
+                                : strings.weekdayShort(d.weekday).toUpperCase());
+
+                        return InkWell(
+                          onTap: () => setState(() => _date = d),
+                          child: Container(
+                            width: 54,
+                            decoration: BoxDecoration(
+                              color: selected ? k.signal : k.bg,
+                              border: Border.all(
+                                color: selected
+                                    ? k.signal
+                                    : (isToday
+                                        ? k.signal.withValues(alpha: 0.6)
+                                        : k.softLine),
+                                width: selected ? 2 : 1.3,
+                              ),
+                            ),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Text(
+                                  label,
+                                  style: KineticText.mono(
+                                    size: 9.5,
+                                    weight: FontWeight.w800,
+                                    color: selected
+                                        ? k.onSignal.withValues(alpha: 0.85)
+                                        : (isToday ? k.signal : k.muted),
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  d.day.toString().padLeft(2, '0'),
+                                  style: KineticText.mono(
+                                    size: 14.5,
+                                    weight: FontWeight.w900,
+                                    color: selected ? k.onSignal : k.ink,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+
+                  // 1-Tap Hour Slot Grid
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      const gap = 6.0;
+                      final cols = constraints.maxWidth >= 420 ? 6 : 4;
+                      final w =
+                          (constraints.maxWidth - gap * (cols - 1)) / cols;
+                      return Wrap(
+                        spacing: gap,
+                        runSpacing: gap,
+                        children: hourSlots.map((slot) {
+                          final selected = _time.hour == slot.hour &&
+                              _time.minute == slot.minute;
+                          return SizedBox(
+                            width: w,
+                            child: InkWell(
+                              onTap: () => setState(() => _time = slot),
+                              child: Container(
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 8),
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  color: selected ? k.signal : k.bg,
+                                  border: Border.all(
+                                    color: selected ? k.signal : k.softLine,
+                                    width: selected ? 2 : 1.2,
+                                  ),
+                                ),
+                                child: Text(
+                                  '${slot.hour.toString().padLeft(2, '0')}:${slot.minute.toString().padLeft(2, '0')}',
+                                  style: KineticText.mono(
+                                    size: 11.5,
+                                    weight: selected
+                                        ? FontWeight.w900
+                                        : FontWeight.w800,
+                                    color: selected ? k.onSignal : k.ink,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          );
+                        }).toList(),
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 18),
+
+                  // 02 · TREATMENTS (Services multi-select on equal tactile level)
+                  Text(
+                    '02 · ${strings.treatmentsLabel}',
+                    style: KineticText.mono(
+                      size: 11,
+                      weight: FontWeight.w900,
+                      color: k.signal,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: activeServices.map((s) {
+                      final selected = _selectedServiceIds.contains(s.id);
+                      return InkWell(
+                        onTap: () => _toggleService(s.id),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 11, vertical: 8),
+                          decoration: BoxDecoration(
+                            color: selected ? k.signal : k.bg,
+                            border: Border.all(
+                              color: selected ? k.signal : k.softLine,
+                              width: 1.5,
+                            ),
+                          ),
+                          child: Text(
+                            '${s.name} · ${Formatters.duration(s.durationMinutes)} · ${Formatters.price(s.price, symbol: settings.currencySymbol)}',
+                            style: KineticText.mono(
+                              size: 11.5,
+                              weight: FontWeight.w800,
+                              color: selected ? k.onSignal : k.ink,
+                            ),
+                          ),
+                        ),
+                      );
+                    }).toList(),
+                  ),
+                  const SizedBox(height: 18),
+
+                  // 03 · CLIENT & STYLIST
+                  Text(
+                    '03 · ${strings.selectClient.toUpperCase()} & ${strings.selectStylist.toUpperCase()}',
+                    style: KineticText.mono(
+                      size: 11,
+                      weight: FontWeight.w900,
+                      color: k.signal,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -336,109 +579,41 @@ class _AppointmentEditorSheetState
                       ),
                     ],
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 12),
 
-                  // Stylist selector chips
-                  Text(
-                    strings.selectStylist,
-                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
-                  ),
-                  const SizedBox(height: 8),
                   Wrap(
                     spacing: 8,
                     runSpacing: 8,
                     children: workersList.map((w) {
                       final selected = _workerId == w.id;
-                      return ChoiceChip(
-                        selected: selected,
-                        showCheckmark: false,
-                        avatar: CircleAvatar(
-                          backgroundColor: w.color,
-                          radius: 10,
+                      return InkWell(
+                        onTap: () => setState(() => _workerId = w.id),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 12, vertical: 8),
+                          decoration: BoxDecoration(
+                            color: selected
+                                ? k.signal.withValues(
+                                    alpha: isDark ? 0.24 : 0.14)
+                                : k.bg,
+                            border: Border.all(
+                              color: selected ? k.signal : k.softLine,
+                              width: selected ? 1.8 : 1.2,
+                            ),
+                          ),
                           child: Text(
-                            w.initials,
-                            style: const TextStyle(
-                                color: Colors.white, fontSize: 9),
+                            w.name.split(' ').first.toUpperCase(),
+                            style: KineticText.mono(
+                              size: 11.5,
+                              weight: FontWeight.w900,
+                              color: selected ? k.signal : k.ink,
+                            ),
                           ),
                         ),
-                        label: Text(w.name.split(' ').first),
-                        selectedColor: w.color.withValues(alpha: 0.2),
-                        side: BorderSide(
-                          color: selected ? w.color : scheme.outlineVariant,
-                          width: selected ? 1.5 : 1,
-                        ),
-                        onSelected: (_) => setState(() => _workerId = w.id),
                       );
                     }).toList(),
                   ),
-                  const SizedBox(height: 18),
-
-                  // Services multi-select
-                  Text(
-                    strings.selectServices,
-                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
-                  ),
-                  const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: activeServices.map((s) {
-                      final selected = _selectedServiceIds.contains(s.id);
-                      return FilterChip(
-                        selected: selected,
-                        label: Text(
-                          '${s.name} · ${Formatters.duration(s.durationMinutes)} · ${Formatters.price(s.price, symbol: settings.currencySymbol)}',
-                        ),
-                        onSelected: (_) => _toggleService(s.id),
-                      );
-                    }).toList(),
-                  ),
-                  const SizedBox(height: 18),
-
-                  // Date & Start time row
-                  Row(
-                    children: [
-                      Expanded(
-                        child: InkWell(
-                          onTap: _pickDate,
-                          borderRadius: BorderRadius.circular(14),
-                          child: InputDecorator(
-                            decoration: InputDecoration(
-                              labelText: strings.date,
-                              prefixIcon:
-                                  const Icon(Icons.calendar_today_outlined, size: 18),
-                            ),
-                            child: Text(
-                              '${_date.day.toString().padLeft(2, '0')}/${_date.month.toString().padLeft(2, '0')}/${_date.year}',
-                              style: const TextStyle(fontWeight: FontWeight.w600),
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: InkWell(
-                          onTap: _pickTime,
-                          borderRadius: BorderRadius.circular(14),
-                          child: InputDecorator(
-                            decoration: InputDecoration(
-                              labelText: strings.startTime,
-                              prefixIcon: const Icon(Icons.schedule, size: 18),
-                            ),
-                            child: Text(
-                              '${_time.hour.toString().padLeft(2, '0')}:${_time.minute.toString().padLeft(2, '0')}',
-                              style: const TextStyle(fontWeight: FontWeight.w600),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 16),
 
                   // Duration & Price row
                   Row(

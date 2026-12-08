@@ -258,8 +258,8 @@ class AppTheme {
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          backgroundColor: t.ink,
-          foregroundColor: t.bg,
+          backgroundColor: t.signal,
+          foregroundColor: t.onSignal,
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
           shape: const RoundedRectangleBorder(borderRadius: sharpRadius),
           textStyle: KineticText.mono(
@@ -274,7 +274,7 @@ class AppTheme {
           foregroundColor: t.ink,
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
           shape: const RoundedRectangleBorder(borderRadius: sharpRadius),
-          side: BorderSide(color: t.line, width: 1.5),
+          side: BorderSide(color: t.softLine, width: 1.5),
           textStyle: KineticText.mono(
             size: 12.5,
             weight: FontWeight.w800,
@@ -287,13 +287,13 @@ class AppTheme {
           shape: const WidgetStatePropertyAll(
             RoundedRectangleBorder(borderRadius: sharpRadius),
           ),
-          side: WidgetStatePropertyAll(BorderSide(color: t.line, width: 1.5)),
+          side: WidgetStatePropertyAll(BorderSide(color: t.softLine, width: 1.5)),
           backgroundColor: WidgetStateProperty.resolveWith((states) {
-            if (states.contains(WidgetState.selected)) return t.ink;
+            if (states.contains(WidgetState.selected)) return t.signal;
             return t.panel;
           }),
           foregroundColor: WidgetStateProperty.resolveWith((states) {
-            if (states.contains(WidgetState.selected)) return t.bg;
+            if (states.contains(WidgetState.selected)) return t.onSignal;
             return t.ink;
           }),
           textStyle: WidgetStatePropertyAll(

@@ -73,10 +73,12 @@ void main() {
       expect(find.text('+ CITA RÁPIDA'), findsOneWidget);
       expect(find.textContaining('CAJA'), findsOneWidget);
 
-      // Open Quick-Pad modal from thumb-zone key
+      // Open Quick-Pad modal from thumb-zone key & verify Date/Hour + Treatments equal prominence
       await tester.tap(find.text('+ CITA RÁPIDA'));
       await tester.pumpAndSettle();
-      expect(find.text('QUICK-PAD · 3 TOQUES'), findsOneWidget);
+      expect(find.text('QUICK-PAD · RESERVA'), findsOneWidget);
+      expect(find.text('01 · FECHA Y HORA'), findsOneWidget);
+      expect(find.text('02 · TRATAMIENTOS'), findsOneWidget);
       await tester.tap(find.byIcon(Icons.close));
       await tester.pumpAndSettle();
 
@@ -115,11 +117,18 @@ void main() {
           .pumpWidget(_buildTestApp(surfaceSize: const Size(1280, 800)));
       await tester.pumpAndSettle();
 
-      // Top Swiss telemetry bar + always-on Quick-Pad visible
+      // Top Swiss telemetry bar + always-on Date-centered Quick-Pad visible
       expect(find.byKey(const Key('kinetic_tablet_topbar')), findsOneWidget);
       expect(find.byKey(const Key('kinetic_phone_bottombar')), findsNothing);
-      expect(find.text('QUICK-PAD · 3 TOQUES'), findsOneWidget);
+      expect(find.text('QUICK-PAD · RESERVA'), findsOneWidget);
+      expect(find.text('01 · FECHA Y HORA'), findsOneWidget);
+      expect(find.text('02 · TRATAMIENTOS'), findsOneWidget);
       expect(find.byKey(const Key('quick_pad_reserve_btn')), findsOneWidget);
+
+      // 1-tap hour selection in Quick-Pad updates the reservation trigger
+      await tester.tap(find.text('15:30').first);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('15:30'), findsWidgets);
 
       // Switch Schedule Canvas to Multi-Stylist Grid and Week View
       await tester.tap(find.text('COLUMNAS'));
