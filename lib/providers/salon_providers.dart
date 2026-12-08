@@ -28,14 +28,37 @@ class FreeGap {
   final String? workerId;
 }
 
-class QuickPadDraft {
-  const QuickPadDraft({
-    required this.slotTime,
+/// Shared single-source-of-truth booking draft linking Calendar (WHEN) and
+/// Quick-Pad (WHAT & WHO) with zero duplicate pickers.
+class BookingDraft {
+  const BookingDraft({
+    this.stagedSlot,
     this.workerId,
+    this.clientId,
+    this.serviceIds = const {},
   });
 
-  final DateTime slotTime;
+  /// Exact DateTime picked directly on the Calendar (null = auto-pick first fitting gap)
+  final DateTime? stagedSlot;
   final String? workerId;
+  final String? clientId;
+  final Set<String> serviceIds;
+
+  BookingDraft copyWith({
+    DateTime? stagedSlot,
+    bool clearStagedSlot = false,
+    String? workerId,
+    bool clearWorkerId = false,
+    String? clientId,
+    Set<String>? serviceIds,
+  }) {
+    return BookingDraft(
+      stagedSlot: clearStagedSlot ? null : (stagedSlot ?? this.stagedSlot),
+      workerId: clearWorkerId ? null : (workerId ?? this.workerId),
+      clientId: clientId ?? this.clientId,
+      serviceIds: serviceIds ?? this.serviceIds,
+    );
+  }
 }
 
 final salonRepositoryProvider = Provider<SalonRepository>((ref) {
@@ -190,12 +213,13 @@ class SalonDataState {
     return null;
   }
 
-  /// Finds open gaps >= 30m for a given day (optionally filtered to one stylist).
+  /// Finds open gaps >= [minDurationMinutes] for a given day (optionally filtered to one stylist).
   List<FreeGap> findFreeGaps({
     required DateTime day,
     required int openHour,
     required int closeHour,
     String? workerId,
+    int minDurationMinutes = 30,
   }) {
     final targetWorkers = workerId != null
         ? workers.where((w) => w.id == workerId).toList()
@@ -216,7 +240,7 @@ class SalonDataState {
       for (final a in wAppts) {
         if (a.startTime.isAfter(cursor)) {
           final diff = a.startTime.difference(cursor).inMinutes;
-          if (diff >= 30) {
+          if (diff >= minDurationMinutes) {
             gaps.add(FreeGap(
               startTime: cursor,
               durationMinutes: diff,
@@ -230,7 +254,7 @@ class SalonDataState {
       }
       if (dayEnd.isAfter(cursor)) {
         final tail = dayEnd.difference(cursor).inMinutes;
-        if (tail >= 30) {
+        if (tail >= minDurationMinutes) {
           gaps.add(FreeGap(
             startTime: cursor,
             durationMinutes: tail,
@@ -242,6 +266,51 @@ class SalonDataState {
 
     gaps.sort((a, b) => a.startTime.compareTo(b.startTime));
     return gaps;
+  }
+
+  /// Fraction (0.0 .. 1.0) of available salon capacity booked on [day].
+  double dayOccupancy({
+    required DateTime day,
+    required int openHour,
+    required int closeHour,
+    String? workerId,
+  }) {
+    final activeWorkers = workerId != null
+        ? workers.where((w) => w.id == workerId).toList()
+        : workers.where((w) => w.active).toList();
+    if (activeWorkers.isEmpty) return 0;
+    final totalCapacityMinutes =
+        activeWorkers.length * (closeHour - openHour).clamp(1, 24) * 60;
+    final bookedMinutes = appointmentsForDay(day)
+        .where((a) =>
+            a.status.isActive &&
+            (workerId == null || a.workerId == workerId))
+        .fold<int>(0, (sum, a) => sum + a.durationMinutes);
+    return (bookedMinutes / totalCapacityMinutes).clamp(0.0, 1.0);
+  }
+
+  /// Finds the earliest fitting open gap over the next [searchDays] days.
+  FreeGap? findNextFittingGap({
+    required DateTime fromDay,
+    required int openHour,
+    required int closeHour,
+    required int minDurationMinutes,
+    String? workerId,
+    int searchDays = 14,
+  }) {
+    final start = DateTime(fromDay.year, fromDay.month, fromDay.day);
+    for (int i = 0; i < searchDays; i++) {
+      final day = start.add(Duration(days: i));
+      final gaps = findFreeGaps(
+        day: day,
+        openHour: openHour,
+        closeHour: closeHour,
+        workerId: workerId,
+        minDurationMinutes: minDurationMinutes,
+      );
+      if (gaps.isNotEmpty) return gaps.first;
+    }
+    return null;
   }
 }
 
@@ -387,4 +456,20 @@ final selectedWorkerFilterProvider = StateProvider<String?>((ref) => null);
 
 final selectedAppointmentIdProvider = StateProvider<String?>((ref) => null);
 
-final quickPadDraftProvider = StateProvider<QuickPadDraft?>((ref) => null);
+final bookingDraftProvider =
+    StateProvider<BookingDraft>((ref) => const BookingDraft());
+
+final calendarMonthExpandedProvider = StateProvider<bool>((ref) => false);
+
+/// Derived required treatment duration from the active Quick-Pad selection.
+final draftDurationMinutesProvider = Provider<int>((ref) {
+  final draft = ref.watch(bookingDraftProvider);
+  final data = ref.watch(salonProvider);
+  if (draft.serviceIds.isEmpty) {
+    return data.services.isNotEmpty ? data.services.first.durationMinutes : 30;
+  }
+  final total = data.services
+      .where((s) => draft.serviceIds.contains(s.id))
+      .fold<int>(0, (sum, s) => sum + s.durationMinutes);
+  return total > 0 ? total : 30;
+});

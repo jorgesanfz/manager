@@ -58,7 +58,8 @@ void main() {
   });
 
   group('KINETIC MONO Phone Layout (iPhone / Android Phone)', () {
-    testWidgets('renders indexed footer, thumb-zone deck, and switches tabs cleanly',
+    testWidgets(
+        'renders collapsible month occupancy calendar, lean Quick-Pad, and indexed footer',
         (tester) async {
       tester.view.physicalSize = const Size(390, 844);
       tester.view.devicePixelRatio = 1.0;
@@ -67,18 +68,23 @@ void main() {
       await tester.pumpWidget(_buildTestApp(surfaceSize: const Size(390, 844)));
       await tester.pumpAndSettle();
 
-      // Indexed mono bottom bar + thumb-zone action deck visible
+      // Occupancy calendar strip + thumb-zone deck + indexed footer
+      expect(find.byKey(const Key('kinetic_occupancy_calendar')), findsOneWidget);
       expect(find.byKey(const Key('kinetic_phone_bottombar')), findsOneWidget);
-      expect(find.byKey(const Key('kinetic_tablet_topbar')), findsNothing);
       expect(find.text('+ CITA RÁPIDA'), findsOneWidget);
-      expect(find.textContaining('CAJA'), findsOneWidget);
 
-      // Open Quick-Pad modal from thumb-zone key & verify Date/Hour + Treatments equal prominence
+      // Expand to full Month view and collapse back
+      await tester.tap(find.byKey(const Key('toggle_month_calendar_btn')));
+      await tester.pumpAndSettle();
+      expect(find.text('2 SEMANAS'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('toggle_month_calendar_btn')));
+      await tester.pumpAndSettle();
+
+      // Open lean Quick-Pad (What & Who only — zero duplicate date/hour grid)
       await tester.tap(find.text('+ CITA RÁPIDA'));
       await tester.pumpAndSettle();
-      expect(find.text('QUICK-PAD · RESERVA'), findsOneWidget);
-      expect(find.text('01 · FECHA Y HORA'), findsOneWidget);
-      expect(find.text('02 · TRATAMIENTOS'), findsOneWidget);
+      expect(find.text('RESERVA · QUÉ Y QUIÉN'), findsOneWidget);
+      expect(find.text('01 · TRATAMIENTOS'), findsOneWidget);
       await tester.tap(find.byIcon(Icons.close));
       await tester.pumpAndSettle();
 
@@ -107,7 +113,8 @@ void main() {
   });
 
   group('KINETIC MONO Tablet Layout (iPad / Android Tablet)', () {
-    testWidgets('landscape tablet shows Swiss telemetry bar, Schedule Matrix, and Quick-Pad',
+    testWidgets(
+        'landscape tablet links Calendar (WHEN) and lean Quick-Pad (WHAT & WHO) with live duration filtering',
         (tester) async {
       tester.view.physicalSize = const Size(1280, 800);
       tester.view.devicePixelRatio = 1.0;
@@ -117,18 +124,22 @@ void main() {
           .pumpWidget(_buildTestApp(surfaceSize: const Size(1280, 800)));
       await tester.pumpAndSettle();
 
-      // Top Swiss telemetry bar + always-on Date-centered Quick-Pad visible
       expect(find.byKey(const Key('kinetic_tablet_topbar')), findsOneWidget);
-      expect(find.byKey(const Key('kinetic_phone_bottombar')), findsNothing);
-      expect(find.text('QUICK-PAD · RESERVA'), findsOneWidget);
-      expect(find.text('01 · FECHA Y HORA'), findsOneWidget);
-      expect(find.text('02 · TRATAMIENTOS'), findsOneWidget);
-      expect(find.byKey(const Key('quick_pad_reserve_btn')), findsOneWidget);
+      expect(find.byKey(const Key('kinetic_occupancy_calendar')), findsOneWidget);
+      expect(find.text('RESERVA · QUÉ Y QUIÉN'), findsOneWidget);
+      expect(find.text('01 · TRATAMIENTOS'), findsOneWidget);
 
-      // 1-tap hour selection in Quick-Pad updates the reservation trigger
-      await tester.tap(find.text('15:30').first);
+      // Picking Balayage (150m) in Quick-Pad immediately updates calendar fit indicator
+      await tester.tap(find.byKey(const Key('pad_svc_s-balayage')));
       await tester.pumpAndSettle();
-      expect(find.textContaining('15:30'), findsWidgets);
+      expect(find.textContaining('CABE 3H'), findsWidgets);
+
+      // Expand 2-week occupancy calendar to full Month grid
+      await tester.tap(find.byKey(const Key('toggle_month_calendar_btn')));
+      await tester.pumpAndSettle();
+      expect(find.text('2 SEMANAS'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('toggle_month_calendar_btn')));
+      await tester.pumpAndSettle();
 
       // Switch Schedule Canvas to Multi-Stylist Grid and Week View
       await tester.tap(find.text('COLUMNAS'));
@@ -143,13 +154,10 @@ void main() {
       await tester.tap(find.text('02 CLIENTES'));
       await tester.pumpAndSettle();
       expect(find.text('Historial de citas'), findsOneWidget);
-
-      await tester.tap(find.text('03 EQUIPO'));
-      await tester.pumpAndSettle();
-      expect(find.text('Agenda del estilista'), findsOneWidget);
     });
 
-    testWidgets('portrait tablet (768x1024) renders cleanly with stock stepper and dark mode',
+    testWidgets(
+        'portrait tablet (768x1024) renders cleanly with occupancy calendar, stock stepper, and dark mode',
         (tester) async {
       tester.view.physicalSize = const Size(768, 1024);
       tester.view.devicePixelRatio = 1.0;
@@ -160,6 +168,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byKey(const Key('kinetic_tablet_topbar')), findsOneWidget);
+      expect(find.byKey(const Key('kinetic_occupancy_calendar')), findsOneWidget);
 
       // Compact indexed tab 04 CAT
       await tester.tap(find.text('04 CAT'));

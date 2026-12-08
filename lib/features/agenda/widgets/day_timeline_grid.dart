@@ -29,6 +29,9 @@ class DayTimelineGrid extends StatelessWidget {
     required this.selectedAppointmentId,
     required this.onAppointmentTap,
     required this.onEmptySlotTap,
+    this.stagedSlot,
+    this.stagedWorkerId,
+    this.stagedDurationMinutes = 30,
   });
 
   final DateTime date;
@@ -43,6 +46,9 @@ class DayTimelineGrid extends StatelessWidget {
   final String? selectedAppointmentId;
   final void Function(Appointment appointment) onAppointmentTap;
   final void Function(DateTime slotStart, String? workerId) onEmptySlotTap;
+  final DateTime? stagedSlot;
+  final String? stagedWorkerId;
+  final int stagedDurationMinutes;
 
   static const double _hourHeight = 76.0;
   static const double _timeAxisWidth = 56.0;
@@ -226,6 +232,10 @@ class DayTimelineGrid extends StatelessWidget {
                                                 selectedAppointmentId,
                                             onAppointmentTap: onAppointmentTap,
                                             onEmptySlotTap: onEmptySlotTap,
+                                            stagedSlot: stagedSlot,
+                                            stagedWorkerId: stagedWorkerId,
+                                            stagedDurationMinutes:
+                                                stagedDurationMinutes,
                                           ),
                                       ]
                                     : [
@@ -246,6 +256,10 @@ class DayTimelineGrid extends StatelessWidget {
                                               selectedAppointmentId,
                                           onAppointmentTap: onAppointmentTap,
                                           onEmptySlotTap: onEmptySlotTap,
+                                          stagedSlot: stagedSlot,
+                                          stagedWorkerId: stagedWorkerId,
+                                          stagedDurationMinutes:
+                                              stagedDurationMinutes,
                                         ),
                                       ],
                               ),
@@ -300,6 +314,9 @@ class _StylistColumn extends StatelessWidget {
     required this.selectedAppointmentId,
     required this.onAppointmentTap,
     required this.onEmptySlotTap,
+    this.stagedSlot,
+    this.stagedWorkerId,
+    this.stagedDurationMinutes = 30,
   });
 
   final double width;
@@ -315,6 +332,9 @@ class _StylistColumn extends StatelessWidget {
   final String? selectedAppointmentId;
   final void Function(Appointment appointment) onAppointmentTap;
   final void Function(DateTime slotStart, String? workerId) onEmptySlotTap;
+  final DateTime? stagedSlot;
+  final String? stagedWorkerId;
+  final int stagedDurationMinutes;
 
   @override
   Widget build(BuildContext context) {
@@ -350,7 +370,68 @@ class _StylistColumn extends StatelessWidget {
 
           // Positioned appointment blocks
           for (final item in laidOut) _buildEventBlock(context, item),
+
+          // Live Mineral Petrol Ghost Block for staged reservation slot!
+          if (stagedSlot != null &&
+              Formatters.isSameDay(stagedSlot!, date) &&
+              (workerId == null ||
+                  stagedWorkerId == null ||
+                  workerId == stagedWorkerId))
+            _buildGhostSelectionBlock(context),
         ],
+      ),
+    );
+  }
+
+  Widget _buildGhostSelectionBlock(BuildContext context) {
+    final k = context.k;
+    final startMin =
+        (stagedSlot!.hour - startHour) * 60 + stagedSlot!.minute;
+    final top = (startMin / 60.0) * hourHeight;
+    final h = ((stagedDurationMinutes / 60.0) * hourHeight)
+        .clamp(32.0, height - top);
+    if (top < 0 || top >= height) return const SizedBox.shrink();
+
+    return Positioned(
+      top: top + 1,
+      left: 4,
+      right: 4,
+      height: (h - 2).clamp(28.0, height),
+      child: IgnorePointer(
+        child: KineticDashedBox(
+          color: k.signal,
+          fillColor: k.signal.withValues(alpha: 0.16),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  '✓ ${Formatters.timeRange(stagedSlot!, stagedDurationMinutes)}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: KineticText.mono(
+                    size: 11,
+                    weight: FontWeight.w900,
+                    color: k.signal,
+                  ),
+                ),
+                if (h >= 46)
+                  Text(
+                    strings.selectedSlotTag,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: KineticText.mono(
+                      size: 9.5,
+                      weight: FontWeight.w800,
+                      color: k.ink,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

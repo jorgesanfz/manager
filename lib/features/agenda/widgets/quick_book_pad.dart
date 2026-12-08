@@ -18,7 +18,7 @@ Future<Appointment?> showQuickBookPadModal(
 }) {
   return showAdaptiveModal<Appointment>(
     context: context,
-    maxDialogWidth: 540,
+    maxDialogWidth: 520,
     builder: (ctx) => QuickBookPad(
       isModal: true,
       initialSlotTime: initialSlotTime,
@@ -27,9 +27,11 @@ Future<Appointment?> showQuickBookPadModal(
   );
 }
 
-/// Date-centered tactile Reservation Zone.
-/// Date strip, 30-min Hour grid (with live busy indicators), and Treatment
-/// keys sit at the exact same 1-tap level of ease.
+/// Zero-redundancy Reservation Zone (WHAT & WHO only).
+/// - Calendar owns WHEN (Date + Hour).
+/// - Quick-Pad owns WHAT (Treatments) & WHO (Stylist + Client).
+/// Selecting treatments or a stylist immediately updates the Calendar's
+/// occupancy dots and fitting open-slot highlights in real time!
 class QuickBookPad extends ConsumerStatefulWidget {
   const QuickBookPad({
     super.key,
@@ -47,91 +49,29 @@ class QuickBookPad extends ConsumerStatefulWidget {
 }
 
 class _QuickBookPadState extends ConsumerState<QuickBookPad> {
-  String? _workerId;
-  String? _clientId;
-  late DateTime _selectedDay;
-  late TimeOfDay _selectedTime;
-  final Set<String> _selectedServiceIds = {};
-  bool _initialized = false;
-
   @override
   void initState() {
     super.initState();
-    final initial = widget.initialSlotTime ?? _defaultNextSlot(DateTime.now());
-    _selectedDay = DateTime(initial.year, initial.month, initial.day);
-    _selectedTime = TimeOfDay(hour: initial.hour, minute: initial.minute);
-    _workerId = widget.initialWorkerId;
-  }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final data = ref.read(salonProvider);
+      final current = ref.read(bookingDraftProvider);
+      var next = current;
 
-  DateTime get _slotDateTime => DateTime(
-        _selectedDay.year,
-        _selectedDay.month,
-        _selectedDay.day,
-        _selectedTime.hour,
-        _selectedTime.minute,
-      );
-
-  DateTime _defaultNextSlot(DateTime day) {
-    final now = DateTime.now();
-    if (Formatters.isSameDay(day, now)) {
-      final roundedMin = now.minute < 30 ? 30 : 0;
-      final hr = (now.minute < 30 ? now.hour : now.hour + 1).clamp(9, 20);
-      return DateTime(day.year, day.month, day.day, hr, roundedMin);
-    }
-    return DateTime(day.year, day.month, day.day, 10, 0);
-  }
-
-  void _syncDefaults(SalonDataState data) {
-    final activeWorkers = data.workers.where((w) => w.active).toList();
-    final workers = activeWorkers.isNotEmpty ? activeWorkers : data.workers;
-    if (_workerId == null || !workers.any((w) => w.id == _workerId)) {
-      _workerId = workers.isNotEmpty ? workers.first.id : null;
-    }
-    if (_clientId == null || !data.clients.any((c) => c.id == _clientId)) {
-      _clientId = data.clients.isNotEmpty ? data.clients.first.id : null;
-    }
-    if (!_initialized && data.services.isNotEmpty) {
-      _selectedServiceIds.add(data.services.first.id);
-      _initialized = true;
-    }
-  }
-
-  Future<void> _pickAnyDate() async {
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: _selectedDay,
-      firstDate: DateTime(2022),
-      lastDate: DateTime(2032),
-    );
-    if (picked != null) {
-      setState(() {
-        _selectedDay = DateTime(picked.year, picked.month, picked.day);
-      });
-      if (!widget.isModal) {
-        ref.read(selectedDateProvider.notifier).state = _selectedDay;
+      if (widget.initialSlotTime != null) {
+        next = next.copyWith(stagedSlot: widget.initialSlotTime);
       }
-    }
-  }
-
-  Future<void> _pickCustomTime() async {
-    final picked = await showTimePicker(
-      context: context,
-      initialTime: _selectedTime,
-      builder: (ctx, child) => MediaQuery(
-        data: MediaQuery.of(ctx).copyWith(alwaysUse24HourFormat: true),
-        child: child!,
-      ),
-    );
-    if (picked != null) {
-      setState(() => _selectedTime = picked);
-    }
-  }
-
-  Future<void> _quickCreateClient() async {
-    final created = await showClientEditorModal(context);
-    if (created != null && mounted) {
-      setState(() => _clientId = created.id);
-    }
+      if (widget.initialWorkerId != null) {
+        next = next.copyWith(workerId: widget.initialWorkerId);
+      }
+      if (next.serviceIds.isEmpty && data.services.isNotEmpty) {
+        next = next.copyWith(serviceIds: {data.services.first.id});
+      }
+      if (next.clientId == null && data.clients.isNotEmpty) {
+        next = next.copyWith(clientId: data.clients.first.id);
+      }
+      ref.read(bookingDraftProvider.notifier).state = next;
+    });
   }
 
   String _shortCode(SalonService s) {
@@ -139,97 +79,34 @@ class _QuickBookPadState extends ConsumerState<QuickBookPad> {
     return firstWord.length > 6 ? firstWord.substring(0, 6) : firstWord;
   }
 
-  bool _isSlotBusy(
-    SalonDataState data,
-    DateTime slotStart,
-    int durationMinutes,
-  ) {
-    if (_workerId == null) return false;
-    final slotEnd = slotStart.add(Duration(minutes: durationMinutes));
-    for (final a in data.appointmentsForDay(_selectedDay)) {
-      if (!a.status.isActive || a.workerId != _workerId) continue;
-      if (slotStart.isBefore(a.endTime) && slotEnd.isAfter(a.startTime)) {
-        return true;
-      }
+  Future<void> _quickCreateClient() async {
+    final created = await showClientEditorModal(context);
+    if (created != null && mounted) {
+      final draft = ref.read(bookingDraftProvider);
+      ref.read(bookingDraftProvider.notifier).state =
+          draft.copyWith(clientId: created.id);
     }
-    return false;
   }
 
-  Future<void> _book() async {
-    final data = ref.read(salonProvider);
-    final strings = AppStrings(ref.read(settingsProvider).languageCode);
-    if (_workerId == null || _clientId == null) return;
-
-    final picked = data.services
-        .where((s) => _selectedServiceIds.contains(s.id))
-        .toList();
-    final totalMin = picked.isEmpty
-        ? 30
-        : picked.fold<int>(0, (sum, s) => sum + s.durationMinutes).clamp(15, 360);
-    final totalPrice = picked.fold<double>(0, (sum, s) => sum + s.price);
-    final title = picked.isNotEmpty
-        ? picked.map((s) => s.name).join(' + ')
-        : strings.navAgenda;
-
-    final candidate = Appointment(
-      id: const Uuid().v4(),
-      clientId: _clientId!,
-      workerId: _workerId!,
-      startTime: _slotDateTime,
-      durationMinutes: totalMin,
-      title: title,
-      serviceIds: picked.map((s) => s.id).toList(),
-      totalPrice: totalPrice,
-      status: AppointmentStatus.confirmed,
-    );
-
-    final conflict = data.findConflict(candidate);
-    if (conflict != null && mounted) {
-      final proceed = await showDialog<bool>(
-        context: context,
-        builder: (ctx) => AlertDialog(
-          title: Text(strings.status.toUpperCase()),
-          content: Text(strings.conflictWarning),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(ctx).pop(false),
-              child: Text(strings.cancel),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.of(ctx).pop(true),
-              child: Text(strings.saveAnyway),
-            ),
-          ],
-        ),
-      );
-      if (proceed != true) return;
-    }
-
-    await ref.read(salonProvider.notifier).saveAppointment(candidate);
-    if (!widget.isModal) {
-      ref.read(selectedDateProvider.notifier).state = _selectedDay;
-    }
-
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          '${strings.bookedFeedback.toUpperCase()} · ${Formatters.time(candidate.startTime)} · ${Formatters.price(candidate.totalPrice, symbol: ref.read(settingsProvider).currencySymbol)}',
-        ),
+  Future<void> _pickFallbackTimeOnPhone(DateTime currentSlot) async {
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(hour: currentSlot.hour, minute: currentSlot.minute),
+      builder: (ctx, child) => MediaQuery(
+        data: MediaQuery.of(ctx).copyWith(alwaysUse24HourFormat: true),
+        child: child!,
       ),
     );
-
-    if (widget.isModal) {
-      Navigator.of(context).pop(candidate);
-    } else {
-      final next = _slotDateTime.add(Duration(minutes: totalMin));
-      setState(() {
-        _selectedTime = TimeOfDay(
-          hour: next.hour.clamp(ref.read(settingsProvider).openHour,
-              ref.read(settingsProvider).closeHour - 1),
-          minute: next.minute < 30 ? 0 : 30,
-        );
-      });
+    if (picked != null && mounted) {
+      final updated = DateTime(
+        currentSlot.year,
+        currentSlot.month,
+        currentSlot.day,
+        picked.hour,
+        picked.minute,
+      );
+      ref.read(bookingDraftProvider.notifier).state =
+          ref.read(bookingDraftProvider).copyWith(stagedSlot: updated);
     }
   }
 
@@ -237,73 +114,144 @@ class _QuickBookPadState extends ConsumerState<QuickBookPad> {
   Widget build(BuildContext context) {
     final data = ref.watch(salonProvider);
     final settings = ref.watch(settingsProvider);
+    final selectedDate = ref.watch(selectedDateProvider);
+    final draft = ref.watch(bookingDraftProvider);
     final strings = AppStrings(settings.languageCode);
     final k = context.k;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    // Sync when user taps a free-gap card on Tablet
-    ref.listen<QuickPadDraft?>(quickPadDraftProvider, (prev, next) {
-      if (next != null && !widget.isModal) {
-        setState(() {
-          _selectedDay = DateTime(
-            next.slotTime.year,
-            next.slotTime.month,
-            next.slotTime.day,
-          );
-          _selectedTime = TimeOfDay(
-            hour: next.slotTime.hour,
-            minute: next.slotTime.minute,
-          );
-          if (next.workerId != null) _workerId = next.workerId;
-        });
-      }
-    });
-
-    // Sync when user changes calendar date on Tablet
-    ref.listen<DateTime>(selectedDateProvider, (prev, next) {
-      if (!widget.isModal && !Formatters.isSameDay(_selectedDay, next)) {
-        setState(() {
-          _selectedDay = DateTime(next.year, next.month, next.day);
-        });
-      }
-    });
-
-    _syncDefaults(data);
-
     final activeWorkers = data.workers.where((w) => w.active).toList();
     final workers = activeWorkers.isNotEmpty ? activeWorkers : data.workers;
     final activeServices = data.services.where((s) => s.active).toList();
+
+    final effectiveServiceIds = draft.serviceIds.isNotEmpty
+        ? draft.serviceIds
+        : (activeServices.isNotEmpty ? {activeServices.first.id} : <String>{});
+
     final pickedServices = activeServices
-        .where((s) => _selectedServiceIds.contains(s.id))
+        .where((s) => effectiveServiceIds.contains(s.id))
         .toList();
     final sumPrice =
         pickedServices.fold<double>(0, (sum, s) => sum + s.price);
     final sumMin = pickedServices.isEmpty
         ? 30
         : pickedServices.fold<int>(0, (sum, s) => sum + s.durationMinutes);
-    final chosenWorker = _workerId != null ? data.workerById(_workerId!) : null;
 
-    // Build 7-day rolling date strip starting from today (or centered on selectedDay if far away)
-    final today = DateTime.now();
-    final todayNorm = DateTime(today.year, today.month, today.day);
-    final dayDiff = _selectedDay.difference(todayNorm).inDays;
-    final stripOrigin = (dayDiff < 0 || dayDiff > 6)
-        ? _selectedDay.subtract(const Duration(days: 1))
-        : todayNorm;
-    final dateStrip =
-        List.generate(7, (i) => stripOrigin.add(Duration(days: i)));
+    final effectiveClientId =
+        draft.clientId != null && data.clients.any((c) => c.id == draft.clientId)
+            ? draft.clientId
+            : (data.clients.isNotEmpty ? data.clients.first.id : null);
 
-    // Build 30-min hour slots across salon opening hours
-    final openH = settings.openHour.clamp(6, 20);
-    final closeH = settings.closeHour.clamp(openH + 1, 23);
-    final hourSlots = <TimeOfDay>[];
-    for (int h = openH; h < closeH; h++) {
-      hourSlots.add(TimeOfDay(hour: h, minute: 0));
-      hourSlots.add(TimeOfDay(hour: h, minute: 30));
-    }
+    // Resolve the calendar-driven slot:
+    // 1. If user clicked a specific gap/hour on the Calendar for this day, use it!
+    // 2. Otherwise auto-preview the first fitting open gap on selectedDate!
+    final dayFittingGaps = data.findFreeGaps(
+      day: selectedDate,
+      openHour: settings.openHour,
+      closeHour: settings.closeHour,
+      workerId: draft.workerId,
+      minDurationMinutes: sumMin,
+    );
+
+    final stagedIsOnSelectedDay = draft.stagedSlot != null &&
+        Formatters.isSameDay(draft.stagedSlot!, selectedDate);
+    final resolvedStart = stagedIsOnSelectedDay
+        ? draft.stagedSlot!
+        : (dayFittingGaps.isNotEmpty
+            ? dayFittingGaps.first.startTime
+            : DateTime(selectedDate.year, selectedDate.month, selectedDate.day,
+                settings.openHour, 0));
+
+    final resolvedWorkerId = draft.workerId ??
+        (dayFittingGaps.isNotEmpty
+            ? dayFittingGaps.first.workerId
+            : (workers.isNotEmpty ? workers.first.id : null));
+    final chosenWorker =
+        resolvedWorkerId != null ? data.workerById(resolvedWorkerId) : null;
 
     final monthShort =
-        strings.monthFull(_selectedDay.month).substring(0, 3).toUpperCase();
+        strings.monthFull(resolvedStart.month).substring(0, 3).toUpperCase();
+
+    void toggleService(String id) {
+      final nextSet = Set<String>.from(effectiveServiceIds);
+      if (nextSet.contains(id)) {
+        if (nextSet.length > 1) nextSet.remove(id);
+      } else {
+        nextSet.add(id);
+      }
+      ref.read(bookingDraftProvider.notifier).state =
+          draft.copyWith(serviceIds: nextSet);
+    }
+
+    void selectStylist(String? id) {
+      if (id == null) {
+        ref.read(bookingDraftProvider.notifier).state =
+            draft.copyWith(clearWorkerId: true, clearStagedSlot: true);
+      } else {
+        ref.read(bookingDraftProvider.notifier).state =
+            draft.copyWith(workerId: id, clearStagedSlot: true);
+      }
+    }
+
+    Future<void> book() async {
+      if (resolvedWorkerId == null || effectiveClientId == null) return;
+
+      final title = pickedServices.isNotEmpty
+          ? pickedServices.map((s) => s.name).join(' + ')
+          : strings.navAgenda;
+
+      final candidate = Appointment(
+        id: const Uuid().v4(),
+        clientId: effectiveClientId,
+        workerId: resolvedWorkerId,
+        startTime: resolvedStart,
+        durationMinutes: sumMin,
+        title: title,
+        serviceIds: pickedServices.map((s) => s.id).toList(),
+        totalPrice: sumPrice,
+        status: AppointmentStatus.confirmed,
+      );
+
+      final conflict = data.findConflict(candidate);
+      if (conflict != null && mounted) {
+        final proceed = await showDialog<bool>(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            title: Text(strings.status.toUpperCase()),
+            content: Text(strings.conflictWarning),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(ctx).pop(false),
+                child: Text(strings.cancel),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.of(ctx).pop(true),
+                child: Text(strings.saveAnyway),
+              ),
+            ],
+          ),
+        );
+        if (proceed != true) return;
+      }
+
+      await ref.read(salonProvider.notifier).saveAppointment(candidate);
+
+      if (!mounted) return;
+      ref.read(bookingDraftProvider.notifier).state =
+          ref.read(bookingDraftProvider).copyWith(clearStagedSlot: true);
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            '${strings.bookedFeedback.toUpperCase()} · ${Formatters.time(candidate.startTime)} · ${Formatters.price(candidate.totalPrice, symbol: settings.currencySymbol)}',
+          ),
+        ),
+      );
+
+      if (widget.isModal) {
+        Navigator.of(context).pop(candidate);
+      }
+    }
 
     return Container(
       color: k.panel,
@@ -311,13 +259,16 @@ class _QuickBookPadState extends ConsumerState<QuickBookPad> {
         mainAxisSize: widget.isModal ? MainAxisSize.min : MainAxisSize.max,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Header — Mineral Petrol tinted strip (zero heavy black)
+          // Header
           Container(
-            padding: const EdgeInsets.fromLTRB(14, 11, 10, 11),
+            padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
             decoration: BoxDecoration(
               color: k.signal.withValues(alpha: isDark ? 0.16 : 0.08),
               border: Border(
-                bottom: BorderSide(color: k.signal.withValues(alpha: 0.4), width: 1.5),
+                bottom: BorderSide(
+                  color: k.signal.withValues(alpha: 0.4),
+                  width: 1.5,
+                ),
               ),
             ),
             child: Row(
@@ -327,296 +278,130 @@ class _QuickBookPadState extends ConsumerState<QuickBookPad> {
                 Expanded(
                   child: Text(
                     strings.quickPadTitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: KineticText.mono(
                       size: 11.5,
                       weight: FontWeight.w900,
                       color: k.ink,
-                      letterSpacing: 0.6,
+                      letterSpacing: 0.5,
                     ),
                   ),
                 ),
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  color: k.signal,
-                  child: Text(
-                    '${_selectedDay.day.toString().padLeft(2, '0')} $monthShort · ${Formatters.time(_slotDateTime)}',
-                    style: KineticText.mono(
-                      size: 11,
-                      weight: FontWeight.w900,
-                      color: k.onSignal,
-                    ),
-                  ),
-                ),
-                if (widget.isModal) ...[
-                  const SizedBox(width: 4),
+                if (widget.isModal)
                   IconButton(
                     visualDensity: VisualDensity.compact,
                     onPressed: () => Navigator.of(context).pop(),
                     icon: Icon(Icons.close, size: 19, color: k.ink),
                   ),
-                ],
               ],
             ),
           ),
 
-          // Scrollable Date-First Controls
+          // Read-Only Staged Slot Mirror Bar (Driven by the Calendar!)
+          InkWell(
+            onTap: widget.isModal
+                ? () => _pickFallbackTimeOnPhone(resolvedStart)
+                : null,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              decoration: BoxDecoration(
+                color: k.bg,
+                border:
+                    Border(bottom: BorderSide(color: k.softLine, width: 1.5)),
+              ),
+              child: Row(
+                children: [
+                  Icon(Icons.event_available, size: 16, color: k.signal),
+                  const SizedBox(width: 9),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '${strings.weekdayShort(resolvedStart.weekday).toUpperCase()} ${resolvedStart.day.toString().padLeft(2, '0')} $monthShort · ${Formatters.timeRange(resolvedStart, sumMin)}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: KineticText.mono(
+                            size: 12,
+                            weight: FontWeight.w900,
+                            color: k.ink,
+                          ),
+                        ),
+                        const SizedBox(height: 1),
+                        Text(
+                          stagedIsOnSelectedDay
+                              ? '${strings.selectedSlotTag} · ${chosenWorker?.name.split(' ').first ?? ''}'
+                              : strings.stagedSlotHint,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 10.5,
+                            color: stagedIsOnSelectedDay ? k.signal : k.muted,
+                            fontWeight: stagedIsOnSelectedDay
+                                ? FontWeight.w700
+                                : FontWeight.w500,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (widget.isModal)
+                    Icon(Icons.schedule, size: 16, color: k.signal),
+                ],
+              ),
+            ),
+          ),
+
+          // Body: ONLY What & Who (Treatments, Stylist, Client — Zero Duplicate Calendar!)
           Flexible(
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(14),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // 1. DATE & HOUR SECTION (First-class, front and center!)
+                  // 01 · TREATMENTS (Directly drives duration-fit on Calendar!)
                   Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Expanded(
-                        child: Text(
-                          '01 · ${strings.dateAndTime}',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: KineticText.mono(
-                            size: 10.5,
-                            weight: FontWeight.w900,
-                            color: k.signal,
-                            letterSpacing: 0.6,
-                          ),
+                      Text(
+                        '01 · ${strings.treatmentsLabel}',
+                        style: KineticText.mono(
+                          size: 10.5,
+                          weight: FontWeight.w900,
+                          color: k.signal,
+                          letterSpacing: 0.6,
                         ),
                       ),
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          InkWell(
-                            onTap: _pickAnyDate,
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 6, vertical: 2),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(Icons.calendar_month_outlined,
-                                      size: 13, color: k.muted),
-                                  const SizedBox(width: 4),
-                                  Text(
-                                    monthShort,
-                                    style: KineticText.mono(
-                                      size: 10.5,
-                                      weight: FontWeight.w800,
-                                      color: k.muted,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 4),
-                          InkWell(
-                            onTap: _pickCustomTime,
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 6, vertical: 2),
-                              child: Icon(Icons.schedule,
-                                  size: 14, color: k.muted),
-                            ),
-                          ),
-                        ],
+                      Text(
+                        Formatters.duration(sumMin).toUpperCase(),
+                        style: KineticText.mono(
+                          size: 10.5,
+                          weight: FontWeight.w800,
+                          color: k.muted,
+                        ),
                       ),
                     ],
                   ),
                   const SizedBox(height: 8),
 
-                  // 1-Tap Tactile Date Strip
-                  SizedBox(
-                    height: 54,
-                    child: ListView.separated(
-                      scrollDirection: Axis.horizontal,
-                      itemCount: dateStrip.length,
-                      separatorBuilder: (_, __) => const SizedBox(width: 5),
-                      itemBuilder: (context, i) {
-                        final day = dateStrip[i];
-                        final selected = Formatters.isSameDay(day, _selectedDay);
-                        final isToday = Formatters.isSameDay(day, todayNorm);
-                        final isTomorrow = Formatters.isSameDay(
-                            day, todayNorm.add(const Duration(days: 1)));
-                        final topLabel = isToday
-                            ? strings.todayShort
-                            : (isTomorrow
-                                ? strings.tomorrowShort
-                                : strings.weekdayShort(day.weekday).toUpperCase());
-
-                        return InkWell(
-                          key: Key('quickpad_day_${day.day}'),
-                          onTap: () {
-                            setState(() => _selectedDay = day);
-                            if (!widget.isModal) {
-                              ref.read(selectedDateProvider.notifier).state =
-                                  day;
-                            }
-                          },
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 110),
-                            width: 48,
-                            decoration: BoxDecoration(
-                              color: selected
-                                  ? k.signal
-                                  : (isToday
-                                      ? k.signal.withValues(
-                                          alpha: isDark ? 0.14 : 0.08)
-                                      : k.bg),
-                              border: Border.all(
-                                color: selected
-                                    ? k.signal
-                                    : (isToday
-                                        ? k.signal.withValues(alpha: 0.6)
-                                        : k.softLine),
-                                width: selected ? 2 : 1.3,
-                              ),
-                            ),
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Text(
-                                  topLabel,
-                                  style: KineticText.mono(
-                                    size: 9.5,
-                                    weight: FontWeight.w800,
-                                    color: selected
-                                        ? k.onSignal.withValues(alpha: 0.85)
-                                        : (isToday ? k.signal : k.muted),
-                                  ),
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  day.day.toString().padLeft(2, '0'),
-                                  style: KineticText.mono(
-                                    size: 14.5,
-                                    weight: FontWeight.w900,
-                                    color: selected ? k.onSignal : k.ink,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-
-                  // 1-Tap Tactile Hour Slot Grid (same ease as treatments!)
                   LayoutBuilder(
                     builder: (context, constraints) {
-                      const gap = 5.0;
-                      final cols = constraints.maxWidth >= 320 ? 4 : 3;
-                      final tileW =
-                          (constraints.maxWidth - gap * (cols - 1)) / cols;
-                      return Wrap(
-                        spacing: gap,
-                        runSpacing: gap,
-                        children: hourSlots.map((slot) {
-                          final slotDt = DateTime(
-                            _selectedDay.year,
-                            _selectedDay.month,
-                            _selectedDay.day,
-                            slot.hour,
-                            slot.minute,
-                          );
-                          final isSelected = _selectedTime.hour == slot.hour &&
-                              _selectedTime.minute == slot.minute;
-                          final isBusy = _isSlotBusy(data, slotDt, 30);
-
-                          return SizedBox(
-                            width: tileW,
-                            child: InkWell(
-                              onTap: () =>
-                                  setState(() => _selectedTime = slot),
-                              child: AnimatedContainer(
-                                duration: const Duration(milliseconds: 100),
-                                padding:
-                                    const EdgeInsets.symmetric(vertical: 8),
-                                alignment: Alignment.center,
-                                decoration: BoxDecoration(
-                                  color: isSelected
-                                      ? k.signal
-                                      : (isBusy
-                                          ? k.softLine.withValues(alpha: 0.45)
-                                          : k.bg),
-                                  border: Border.all(
-                                    color: isSelected
-                                        ? k.signal
-                                        : (isBusy
-                                            ? k.softLine
-                                            : k.softLine),
-                                    width: isSelected ? 2 : 1.2,
-                                  ),
-                                ),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Text(
-                                      '${slot.hour.toString().padLeft(2, '0')}:${slot.minute.toString().padLeft(2, '0')}',
-                                      style: KineticText.mono(
-                                        size: 11.5,
-                                        weight: isSelected
-                                            ? FontWeight.w900
-                                            : FontWeight.w800,
-                                        color: isSelected
-                                            ? k.onSignal
-                                            : (isBusy ? k.muted : k.ink),
-                                        decoration: isBusy && !isSelected
-                                            ? TextDecoration.lineThrough
-                                            : null,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          );
-                        }).toList(),
-                      );
-                    },
-                  ),
-                  const SizedBox(height: 14),
-
-                  // 2. TREATMENTS SECTION (Equal tactile level!)
-                  Text(
-                    '02 · ${strings.treatmentsLabel}',
-                    style: KineticText.mono(
-                      size: 10.5,
-                      weight: FontWeight.w900,
-                      color: k.signal,
-                      letterSpacing: 0.6,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  LayoutBuilder(
-                    builder: (context, constraints) {
-                      const gap = 6.0;
+                      const gap = 7.0;
                       final tileW = (constraints.maxWidth - gap) / 2;
                       return Wrap(
                         spacing: gap,
                         runSpacing: gap,
                         children: activeServices.map((s) {
-                          final on = _selectedServiceIds.contains(s.id);
+                          final on = effectiveServiceIds.contains(s.id);
                           return SizedBox(
                             width: tileW,
                             child: InkWell(
-                              onTap: () {
-                                setState(() {
-                                  if (on) {
-                                    if (_selectedServiceIds.length > 1) {
-                                      _selectedServiceIds.remove(s.id);
-                                    }
-                                  } else {
-                                    _selectedServiceIds.add(s.id);
-                                  }
-                                });
-                              },
+                              key: Key('pad_svc_${s.id}'),
+                              onTap: () => toggleService(s.id),
                               child: AnimatedContainer(
                                 duration: const Duration(milliseconds: 110),
-                                padding: const EdgeInsets.all(9),
+                                padding: const EdgeInsets.all(10),
                                 decoration: BoxDecoration(
                                   color: on ? k.signal : k.bg,
                                   border: Border.all(
@@ -637,7 +422,7 @@ class _QuickBookPadState extends ConsumerState<QuickBookPad> {
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
                                             style: KineticText.mono(
-                                              size: 11.5,
+                                              size: 12,
                                               weight: FontWeight.w900,
                                               color: on ? k.onSignal : k.ink,
                                             ),
@@ -647,14 +432,14 @@ class _QuickBookPadState extends ConsumerState<QuickBookPad> {
                                           Formatters.price(s.price,
                                               symbol: settings.currencySymbol),
                                           style: KineticText.mono(
-                                            size: 11.5,
+                                            size: 12,
                                             weight: FontWeight.w900,
                                             color: on ? k.onSignal : k.signal,
                                           ),
                                         ),
                                       ],
                                     ),
-                                    const SizedBox(height: 2),
+                                    const SizedBox(height: 3),
                                     Text(
                                       '${s.name} · ${s.durationMinutes}m',
                                       maxLines: 1,
@@ -675,11 +460,11 @@ class _QuickBookPadState extends ConsumerState<QuickBookPad> {
                       );
                     },
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 16),
 
-                  // 3. STYLIST & CLIENT SECTION
+                  // 02 · STYLIST (Filters live gaps on the calendar too!)
                   Text(
-                    '03 · ${strings.selectStylist.toUpperCase()} & ${strings.selectClient.toUpperCase()}',
+                    '02 · ${strings.selectStylist.toUpperCase()}',
                     style: KineticText.mono(
                       size: 10.5,
                       weight: FontWeight.w900,
@@ -688,87 +473,51 @@ class _QuickBookPadState extends ConsumerState<QuickBookPad> {
                     ),
                   ),
                   const SizedBox(height: 8),
-
-                  // Hardware Stylist Keys (Mineral Petrol active focus — no black!)
-                  Row(
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
                     children: [
-                      for (int i = 0; i < workers.length; i++) ...[
-                        Expanded(
-                          child: InkWell(
-                            onTap: () =>
-                                setState(() => _workerId = workers[i].id),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(vertical: 8),
-                              alignment: Alignment.center,
-                              decoration: BoxDecoration(
-                                color: _workerId == workers[i].id
-                                    ? k.signal.withValues(
-                                        alpha: isDark ? 0.24 : 0.14)
-                                    : k.bg,
-                                border: Border.all(
-                                  color: _workerId == workers[i].id
-                                      ? k.signal
-                                      : k.softLine,
-                                  width:
-                                      _workerId == workers[i].id ? 1.8 : 1.2,
-                                ),
-                              ),
-                              child: Text(
-                                workers[i]
-                                    .name
-                                    .split(' ')
-                                    .first
-                                    .substring(
-                                        0,
-                                        workers[i].name.split(' ').first.length >=
-                                                3
-                                            ? 3
-                                            : workers[i]
-                                                .name
-                                                .split(' ')
-                                                .first
-                                                .length)
-                                    .toUpperCase(),
-                                style: KineticText.mono(
-                                  size: 11.5,
-                                  weight: FontWeight.w900,
-                                  color: _workerId == workers[i].id
-                                      ? k.signal
-                                      : k.ink,
-                                ),
-                              ),
-                            ),
-                          ),
+                      _PadStylistKey(
+                        label: strings.anyStylist,
+                        selected: draft.workerId == null,
+                        onTap: () => selectStylist(null),
+                      ),
+                      for (final w in workers)
+                        _PadStylistKey(
+                          label: w.name.split(' ').first.toUpperCase(),
+                          selected: draft.workerId == w.id,
+                          onTap: () => selectStylist(w.id),
                         ),
-                        if (i < workers.length - 1) const SizedBox(width: 5),
-                      ],
                     ],
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 16),
 
-                  // Client Row + Quick Add
+                  // 03 · CLIENT
+                  Text(
+                    '03 · ${strings.selectClient.toUpperCase()}',
+                    style: KineticText.mono(
+                      size: 10.5,
+                      weight: FontWeight.w900,
+                      color: k.signal,
+                      letterSpacing: 0.6,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
                   Row(
                     children: [
                       Expanded(
                         child: DropdownButtonFormField<String>(
-                          initialValue: data.clients.any((c) => c.id == _clientId)
-                              ? _clientId
-                              : null,
+                          initialValue: effectiveClientId,
                           isExpanded: true,
                           style: KineticText.mono(
                             size: 12,
                             weight: FontWeight.w800,
                             color: k.ink,
                           ),
-                          decoration: InputDecoration(
+                          decoration: const InputDecoration(
                             isDense: true,
-                            contentPadding: const EdgeInsets.symmetric(
-                                horizontal: 10, vertical: 10),
-                            labelText: strings.selectClient.toUpperCase(),
-                            labelStyle: KineticText.mono(
-                                size: 10,
-                                weight: FontWeight.w800,
-                                color: k.muted),
+                            contentPadding: EdgeInsets.symmetric(
+                                horizontal: 10, vertical: 11),
                           ),
                           items: data.clients
                               .map(
@@ -781,15 +530,20 @@ class _QuickBookPadState extends ConsumerState<QuickBookPad> {
                                 ),
                               )
                               .toList(),
-                          onChanged: (v) => setState(() => _clientId = v),
+                          onChanged: (v) {
+                            if (v != null) {
+                              ref.read(bookingDraftProvider.notifier).state =
+                                  draft.copyWith(clientId: v);
+                            }
+                          },
                         ),
                       ),
                       const SizedBox(width: 6),
                       InkWell(
                         onTap: _quickCreateClient,
                         child: Container(
-                          width: 40,
-                          height: 40,
+                          width: 42,
+                          height: 42,
                           decoration: BoxDecoration(
                             color: k.bg,
                             border: Border.all(color: k.softLine, width: 1.5),
@@ -805,7 +559,7 @@ class _QuickBookPadState extends ConsumerState<QuickBookPad> {
             ),
           ),
 
-          // Sticky Bottom Readout + Mineral Petrol Primary CTA
+          // Sticky Bottom Readout + Mineral Petrol Confirm Trigger
           Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
@@ -846,13 +600,13 @@ class _QuickBookPadState extends ConsumerState<QuickBookPad> {
                 const SizedBox(height: 10),
                 InkWell(
                   key: const Key('quick_pad_reserve_btn'),
-                  onTap: _book,
+                  onTap: book,
                   child: Container(
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     color: k.signal,
                     alignment: Alignment.center,
                     child: Text(
-                      '${strings.reserveAction} ${_selectedDay.day.toString().padLeft(2, '0')} $monthShort · ${Formatters.time(_slotDateTime)} →',
+                      '${strings.reserveAction} ${resolvedStart.day.toString().padLeft(2, '0')} $monthShort · ${Formatters.time(resolvedStart)} →',
                       style: KineticText.mono(
                         size: 12.5,
                         weight: FontWeight.w900,
@@ -866,6 +620,47 @@ class _QuickBookPadState extends ConsumerState<QuickBookPad> {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _PadStylistKey extends StatelessWidget {
+  const _PadStylistKey({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final k = context.k;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return InkWell(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
+        decoration: BoxDecoration(
+          color: selected
+              ? k.signal.withValues(alpha: isDark ? 0.24 : 0.14)
+              : k.bg,
+          border: Border.all(
+            color: selected ? k.signal : k.softLine,
+            width: selected ? 1.8 : 1.2,
+          ),
+        ),
+        child: Text(
+          label,
+          style: KineticText.mono(
+            size: 11,
+            weight: FontWeight.w900,
+            color: selected ? k.signal : k.ink,
+          ),
+        ),
       ),
     );
   }

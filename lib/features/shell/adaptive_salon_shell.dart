@@ -78,12 +78,15 @@ class _AdaptiveSalonShellState extends ConsumerState<AdaptiveSalonShell> {
         .toList();
     final dayRevenue =
         dayAppts.fold<double>(0, (sum, a) => sum + a.totalPrice);
-    final freeGaps = data.findFreeGaps(
-      day: selectedDate,
+    final requiredMin = ref.watch(draftDurationMinutesProvider);
+    final draft = ref.watch(bookingDraftProvider);
+    final nextGap = data.findNextFittingGap(
+      fromDay: selectedDate,
       openHour: settings.openHour,
       closeHour: settings.closeHour,
+      minDurationMinutes: requiredMin,
+      workerId: draft.workerId,
     );
-    final nextGap = freeGaps.isNotEmpty ? freeGaps.first : null;
     final nextGapWorker =
         nextGap?.workerId != null ? data.workerById(nextGap!.workerId!) : null;
 
@@ -143,13 +146,20 @@ class _AdaptiveSalonShellState extends ConsumerState<AdaptiveSalonShell> {
                       InkWell(
                         onTap: () {
                           selectTab(0);
+                          ref.read(selectedDateProvider.notifier).state =
+                              DateTime(
+                            nextGap.startTime.year,
+                            nextGap.startTime.month,
+                            nextGap.startTime.day,
+                          );
                           ref.read(selectedAppointmentIdProvider.notifier).state =
                               null;
-                          ref.read(quickPadDraftProvider.notifier).state =
-                              QuickPadDraft(
-                            slotTime: nextGap.startTime,
-                            workerId: nextGap.workerId,
-                          );
+                          ref.read(bookingDraftProvider.notifier).state = ref
+                              .read(bookingDraftProvider)
+                              .copyWith(
+                                stagedSlot: nextGap.startTime,
+                                workerId: nextGap.workerId,
+                              );
                         },
                         child: Container(
                           padding: const EdgeInsets.symmetric(

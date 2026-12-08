@@ -25,12 +25,22 @@ class AppStrings {
   String get navShortSettings => t('CFG', 'SET');
 
   // Kinetic Mono / Quick-Pad labels
-  String get quickPadTitle => t('QUICK-PAD · RESERVA', 'QUICK-PAD · BOOKING');
+  String get quickPadTitle => t('RESERVA · QUÉ Y QUIÉN', 'BOOKING · WHAT & WHO');
   String get dateAndTime => t('FECHA Y HORA', 'DATE & TIME');
   String get treatmentsLabel => t('TRATAMIENTOS', 'TREATMENTS');
   String get todayShort => t('HOY', 'TDY');
   String get tomorrowShort => t('MAÑ', 'TMR');
   String get busySlot => t('OCUP.', 'BUSY');
+  String get stagedSlotHint =>
+      t('Toca cualquier hueco en el calendario', 'Tap any open slot on the calendar');
+  String get monthViewToggle => t('MES', 'MONTH');
+  String get twoWeeksLabel => t('2 SEMANAS', '2 WEEKS');
+  String get fitsSlot => t('CABE', 'FITS');
+  String get selectedSlotTag => t('SELECCIONADO', 'SELECTED');
+  String get noFitToday =>
+      t('No cabe este servicio hoy', 'No gap fits this treatment today');
+  String get jumpNextFit => t('IR AL SIGUIENTE HUECO', 'JUMP TO NEXT FIT');
+  String get anyStylist => t('CUALQUIERA', 'ANY');
   String get quickBook => t('CITA RÁPIDA', 'QUICK BOOK');
   String get cashRegister => t('CAJA', 'CHECKOUT');
   String get freeSlot => t('HUECO LIBRE', 'OPEN SLOT');

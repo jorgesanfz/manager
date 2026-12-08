@@ -8,8 +8,8 @@ import '../../../core/utils/formatters.dart';
 import '../../../data/models/appointment.dart';
 import '../../../providers/salon_providers.dart';
 import 'widgets/appointment_detail_panel.dart';
-import 'widgets/appointment_editor_sheet.dart';
 import 'widgets/day_timeline_grid.dart';
+import 'widgets/kinetic_occupancy_calendar.dart';
 import 'widgets/kinetic_schedule_matrix.dart';
 import 'widgets/quick_book_pad.dart';
 import 'widgets/quick_checkout_sheet.dart';
@@ -24,10 +24,13 @@ class AgendaScreen extends ConsumerWidget {
     final settings = ref.watch(settingsProvider);
     final strings = AppStrings(settings.languageCode);
     final selectedDate = ref.watch(selectedDateProvider);
+    final expandedMonth = ref.watch(calendarMonthExpandedProvider);
     final viewMode = ref.watch(agendaViewModeProvider);
     final phoneStyle = ref.watch(phoneAgendaStyleProvider);
     final workerFilterId = ref.watch(selectedWorkerFilterProvider);
     final selectedApptId = ref.watch(selectedAppointmentIdProvider);
+    final draft = ref.watch(bookingDraftProvider);
+    final requiredMin = ref.watch(draftDurationMinutesProvider);
     final isTablet = context.isTablet;
     final k = context.k;
 
@@ -36,8 +39,9 @@ class AgendaScreen extends ConsumerWidget {
     }
 
     final activeWorkers = data.workers.where((w) => w.active).toList();
-    final visibleWorkers = workerFilterId != null
-        ? data.workers.where((w) => w.id == workerFilterId).toList()
+    final effectiveWorkerFilter = workerFilterId ?? draft.workerId;
+    final visibleWorkers = effectiveWorkerFilter != null
+        ? data.workers.where((w) => w.id == effectiveWorkerFilter).toList()
         : (activeWorkers.isNotEmpty ? activeWorkers : data.workers);
 
     final dayAppointments = data.appointmentsForDay(selectedDate).where((a) {
@@ -52,35 +56,46 @@ class AgendaScreen extends ConsumerWidget {
       (sum, a) => sum + a.totalPrice,
     );
 
+    // Smart duration-aware gaps driven by Quick-Pad treatment duration!
     final freeGaps = data.findFreeGaps(
       day: selectedDate,
       openHour: settings.openHour,
       closeHour: settings.closeHour,
-      workerId: workerFilterId,
+      workerId: effectiveWorkerFilter,
+      minDurationMinutes: requiredMin,
     );
 
-    void shiftDate(int deltaDays) {
-      final step = viewMode == AgendaViewMode.week ? deltaDays * 7 : deltaDays;
-      ref.read(selectedDateProvider.notifier).state =
-          selectedDate.add(Duration(days: step));
+    final nextFittingGap = freeGaps.isEmpty
+        ? data.findNextFittingGap(
+            fromDay: selectedDate.add(const Duration(days: 1)),
+            openHour: settings.openHour,
+            closeHour: settings.closeHour,
+            minDurationMinutes: requiredMin,
+            workerId: effectiveWorkerFilter,
+          )
+        : null;
+
+    void selectDay(DateTime day) {
+      final norm = DateTime(day.year, day.month, day.day);
+      ref.read(selectedDateProvider.notifier).state = norm;
+      // Keep Quick-Pad cleanly synced without stale slot from a different day
+      ref.read(bookingDraftProvider.notifier).state =
+          ref.read(bookingDraftProvider).copyWith(clearStagedSlot: true);
+    }
+
+    void shiftCalendarPeriod(int direction) {
+      if (expandedMonth) {
+        selectDay(DateTime(
+            selectedDate.year, selectedDate.month + direction, 1));
+      } else {
+        selectDay(
+            selectedDate.add(Duration(days: direction * (isTablet ? 14 : 7))));
+      }
     }
 
     void goToday() {
       final now = DateTime.now();
-      ref.read(selectedDateProvider.notifier).state =
-          DateTime(now.year, now.month, now.day);
-    }
-
-    Future<void> pickDate() async {
-      final picked = await showDatePicker(
-        context: context,
-        initialDate: selectedDate,
-        firstDate: DateTime(2022),
-        lastDate: DateTime(2032),
-      );
-      if (picked != null) {
-        ref.read(selectedDateProvider.notifier).state = picked;
-      }
+      selectDay(DateTime(now.year, now.month, now.day));
     }
 
     void openAppointment(Appointment appointment) {
@@ -91,21 +106,32 @@ class AgendaScreen extends ConsumerWidget {
       }
     }
 
+    void stageSlot(DateTime slotTime, String? wId) {
+      final day = DateTime(slotTime.year, slotTime.month, slotTime.day);
+      ref.read(selectedDateProvider.notifier).state = day;
+      ref.read(selectedAppointmentIdProvider.notifier).state = null;
+      ref.read(bookingDraftProvider.notifier).state =
+          ref.read(bookingDraftProvider).copyWith(
+                stagedSlot: slotTime,
+                workerId: wId,
+              );
+    }
+
     void onTapGap(FreeGap gap) {
       if (isTablet) {
-        // Instantly load slot into the right-hand Quick-Pad!
-        ref.read(selectedAppointmentIdProvider.notifier).state = null;
-        ref.read(quickPadDraftProvider.notifier).state = QuickPadDraft(
-          slotTime: gap.startTime,
-          workerId: gap.workerId,
-        );
+        stageSlot(gap.startTime, gap.workerId);
       } else {
+        stageSlot(gap.startTime, gap.workerId);
         showQuickBookPadModal(
           context,
           initialSlotTime: gap.startTime,
           initialWorkerId: gap.workerId,
         );
       }
+    }
+
+    void jumpToNextFit(FreeGap gap) {
+      stageSlot(gap.startTime, gap.workerId);
     }
 
     void quickAdvance(Appointment a) {
@@ -116,178 +142,113 @@ class AgendaScreen extends ConsumerWidget {
     }
 
     // =========================================================================
-    // TABLET LAYOUT — Asymmetric 62/38 KINETIC MONO Bento Matrix + Quick-Pad
+    // TABLET LAYOUT — Single Source of Truth:
+    //   LEFT 62%  = WHEN (2-Week/Month Occupancy Calendar + Live Smart Gaps)
+    //   RIGHT 38% = WHAT & WHO (Lean Quick-Pad driving live availability)
     // =========================================================================
     if (isTablet) {
       final hasSelectedAppt = selectedApptId != null &&
           data.appointments.any((a) => a.id == selectedApptId);
-      final isToday = Formatters.isSameDay(selectedDate, DateTime.now());
 
       return Scaffold(
         body: Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // LEFT 62%: Schedule Controls + Matrix / Columns / Week Canvas
+            // LEFT 62%: Occupancy Calendar + View Controls + Schedule Canvas
             Expanded(
               flex: 62,
               child: Column(
                 children: [
-                  // Date + View Mode Control Bar
-                  Container(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
-                    decoration: BoxDecoration(
-                      color: k.bg,
-                      border:
-                          Border(bottom: BorderSide(color: k.softLine, width: 1.5)),
-                    ),
-                    child: SizedBox(
-                      width: double.infinity,
-                      child: Wrap(
-                        spacing: 10,
-                        runSpacing: 8,
-                        alignment: WrapAlignment.spaceBetween,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [
-                          // Date Navigator
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Container(
-                                decoration: BoxDecoration(
-                                  color: k.panel,
-                                  border: Border.all(color: k.line, width: 1.5),
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    IconButton(
-                                      visualDensity: VisualDensity.compact,
-                                      onPressed: () => shiftDate(-1),
-                                      icon: const Icon(Icons.chevron_left,
-                                          size: 18),
-                                    ),
-                                    InkWell(
-                                      onTap: pickDate,
-                                      child: Padding(
-                                        padding: const EdgeInsets.symmetric(
-                                            horizontal: 8, vertical: 6),
-                                        child: Text(
-                                          (viewMode == AgendaViewMode.week
-                                                  ? strings.formatMonthYear(
-                                                      selectedDate)
-                                                  : strings.formatLongDate(
-                                                      selectedDate))
-                                              .toUpperCase(),
-                                          style: KineticText.mono(
-                                            size: 12,
-                                            weight: FontWeight.w900,
-                                            color: k.ink,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                    IconButton(
-                                      visualDensity: VisualDensity.compact,
-                                      onPressed: () => shiftDate(1),
-                                      icon: const Icon(Icons.chevron_right,
-                                          size: 18),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              const SizedBox(width: 6),
-                              InkWell(
-                                onTap: goToday,
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 10, vertical: 9),
-                                  decoration: BoxDecoration(
-                                    color: isToday ? k.signal : k.panel,
-                                    border: Border.all(
-                                      color: isToday ? k.signal : k.line,
-                                      width: 1.5,
-                                    ),
-                                  ),
-                                  child: Text(
-                                    strings.today.toUpperCase(),
-                                    style: KineticText.mono(
-                                      size: 11,
-                                      weight: FontWeight.w900,
-                                      color: isToday ? k.onSignal : k.ink,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-
-                          // View Mode Switcher: MATRIX | GRID | WEEK
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              _ModeButton(
-                                label: strings.timetableMode,
-                                active: viewMode == AgendaViewMode.matrix,
-                                onTap: () => ref
-                                    .read(agendaViewModeProvider.notifier)
-                                    .state = AgendaViewMode.matrix,
-                              ),
-                              _ModeButton(
-                                label: strings.gridMode,
-                                active: viewMode == AgendaViewMode.grid,
-                                onTap: () => ref
-                                    .read(agendaViewModeProvider.notifier)
-                                    .state = AgendaViewMode.grid,
-                              ),
-                              _ModeButton(
-                                label: strings.weekView.toUpperCase(),
-                                active: viewMode == AgendaViewMode.week,
-                                onTap: () => ref
-                                    .read(agendaViewModeProvider.notifier)
-                                    .state = AgendaViewMode.week,
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
+                  // 2-Week / Expandable Full-Month Occupancy Calendar
+                  KineticOccupancyCalendar(
+                    selectedDate: selectedDate,
+                    expandedMonth: expandedMonth,
+                    data: data,
+                    openHour: settings.openHour,
+                    closeHour: settings.closeHour,
+                    requiredDurationMinutes: requiredMin,
+                    workerFilterId: effectiveWorkerFilter,
+                    strings: strings,
+                    isTablet: true,
+                    onSelectDate: selectDay,
+                    onToggleExpanded: () => ref
+                        .read(calendarMonthExpandedProvider.notifier)
+                        .state = !expandedMonth,
+                    onShiftPeriod: shiftCalendarPeriod,
+                    onGoToday: goToday,
                   ),
 
-                  // Stylist Filter Bar
+                  // Stylist Filter + View Mode Bar (Compact single row)
                   Container(
                     width: double.infinity,
                     padding:
                         const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                     decoration: BoxDecoration(
-                      color: k.panel,
-                      border:
-                          Border(bottom: BorderSide(color: k.softLine, width: 1.5)),
+                      color: k.bg,
+                      border: Border(
+                          bottom: BorderSide(color: k.softLine, width: 1.5)),
                     ),
-                    child: SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: Row(
-                        children: [
-                          _StylistFilterKey(
-                            label: strings.all.toUpperCase(),
-                            selected: workerFilterId == null,
-                            onTap: () => ref
-                                .read(selectedWorkerFilterProvider.notifier)
-                                .state = null,
-                          ),
-                          const SizedBox(width: 6),
-                          for (final w in activeWorkers) ...[
-                            _StylistFilterKey(
-                              label: w.name.split(' ').first.toUpperCase(),
-                              dotColor: w.color,
-                              selected: workerFilterId == w.id,
-                              onTap: () => ref
-                                  .read(selectedWorkerFilterProvider.notifier)
-                                  .state = workerFilterId == w.id ? null : w.id,
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            child: Row(
+                              children: [
+                                _StylistFilterKey(
+                                  label: strings.all.toUpperCase(),
+                                  selected: workerFilterId == null,
+                                  onTap: () => ref
+                                      .read(
+                                          selectedWorkerFilterProvider.notifier)
+                                      .state = null,
+                                ),
+                                const SizedBox(width: 6),
+                                for (final w in activeWorkers) ...[
+                                  _StylistFilterKey(
+                                    label: w.name.split(' ').first.toUpperCase(),
+                                    dotColor: w.color,
+                                    selected: workerFilterId == w.id,
+                                    onTap: () => ref
+                                            .read(selectedWorkerFilterProvider
+                                                .notifier)
+                                            .state =
+                                        workerFilterId == w.id ? null : w.id,
+                                  ),
+                                  const SizedBox(width: 6),
+                                ],
+                              ],
                             ),
-                            const SizedBox(width: 6),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            _ModeButton(
+                              label: strings.timetableMode,
+                              active: viewMode == AgendaViewMode.matrix,
+                              onTap: () => ref
+                                  .read(agendaViewModeProvider.notifier)
+                                  .state = AgendaViewMode.matrix,
+                            ),
+                            _ModeButton(
+                              label: strings.gridMode,
+                              active: viewMode == AgendaViewMode.grid,
+                              onTap: () => ref
+                                  .read(agendaViewModeProvider.notifier)
+                                  .state = AgendaViewMode.grid,
+                            ),
+                            _ModeButton(
+                              label: strings.weekView.toUpperCase(),
+                              active: viewMode == AgendaViewMode.week,
+                              onTap: () => ref
+                                  .read(agendaViewModeProvider.notifier)
+                                  .state = AgendaViewMode.week,
+                            ),
                           ],
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                   ),
 
@@ -302,6 +263,11 @@ class AgendaScreen extends ConsumerWidget {
                           currencySymbol: settings.currencySymbol,
                           strings: strings,
                           selectedAppointmentId: selectedApptId,
+                          stagedSlot: draft.stagedSlot,
+                          stagedWorkerId: draft.workerId,
+                          requiredDurationMinutes: requiredMin,
+                          nextFittingGap: nextFittingGap,
+                          onJumpToNextFit: jumpToNextFit,
                           onTapAppointment: openAppointment,
                           onTapGap: onTapGap,
                           onQuickAdvance: quickAdvance,
@@ -315,19 +281,14 @@ class AgendaScreen extends ConsumerWidget {
                           closeHour: settings.closeHour,
                           currencySymbol: settings.currencySymbol,
                           strings: strings,
-                          multiStylistColumns: workerFilterId == null,
+                          multiStylistColumns: effectiveWorkerFilter == null,
                           selectedAppointmentId: selectedApptId,
+                          stagedSlot: draft.stagedSlot,
+                          stagedWorkerId: draft.workerId,
+                          stagedDurationMinutes: requiredMin,
                           onAppointmentTap: openAppointment,
-                          onEmptySlotTap: (slotStart, wId) {
-                            ref
-                                .read(selectedAppointmentIdProvider.notifier)
-                                .state = null;
-                            ref.read(quickPadDraftProvider.notifier).state =
-                                QuickPadDraft(
-                              slotTime: slotStart,
-                              workerId: wId,
-                            );
-                          },
+                          onEmptySlotTap: (slotStart, wId) =>
+                              stageSlot(slotStart, wId),
                         ),
                       AgendaViewMode.week => WeekScheduleGrid(
                           selectedDate: selectedDate,
@@ -336,20 +297,16 @@ class AgendaScreen extends ConsumerWidget {
                           currencySymbol: settings.currencySymbol,
                           strings: strings,
                           onSelectDay: (day) {
-                            ref.read(selectedDateProvider.notifier).state = day;
+                            selectDay(day);
                             ref.read(agendaViewModeProvider.notifier).state =
                                 AgendaViewMode.matrix;
                           },
                           onTapAppointment: openAppointment,
                           onAddForDay: (day) {
-                            ref.read(selectedDateProvider.notifier).state = day;
-                            ref
-                                .read(selectedAppointmentIdProvider.notifier)
-                                .state = null;
-                            ref.read(quickPadDraftProvider.notifier).state =
-                                QuickPadDraft(
-                              slotTime: DateTime(
-                                  day.year, day.month, day.day, 10, 0),
+                            stageSlot(
+                              DateTime(day.year, day.month, day.day,
+                                  settings.openHour, 0),
+                              draft.workerId,
                             );
                           },
                         ),
@@ -359,12 +316,12 @@ class AgendaScreen extends ConsumerWidget {
               ),
             ),
 
-            // Structural 2px Ink Divider
+            // Structural 2px Divider
             Container(width: 2, color: k.line),
 
-            // RIGHT 38%: Always-On 3-Tap Quick-Pad OR Selected Appointment Inspector
+            // RIGHT 38%: Lean Quick-Pad (What & Who) OR Appointment Inspector
             SizedBox(
-              width: context.isWideTablet ? 390 : 300,
+              width: context.isWideTablet ? 380 : 300,
               child: hasSelectedAppt
                   ? AppointmentDetailPanel(
                       appointmentId: selectedApptId,
@@ -380,7 +337,7 @@ class AgendaScreen extends ConsumerWidget {
     }
 
     // =========================================================================
-    // PHONE LAYOUT — One-Thumb Instrument (Giant Clock + NOW + Thumb Deck)
+    // PHONE LAYOUT — One-Thumb Instrument + Collapsible Month Occupancy Strip
     // =========================================================================
     final now = DateTime.now();
     final monthShort = strings.monthFull(selectedDate.month).substring(0, 3);
@@ -392,7 +349,7 @@ class AgendaScreen extends ConsumerWidget {
           children: [
             // Giant Swiss Clock & Telemetry Header
             Container(
-              padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
+              padding: const EdgeInsets.fromLTRB(14, 10, 14, 9),
               decoration: BoxDecoration(
                 color: k.panel,
                 border: Border(bottom: BorderSide(color: k.line, width: 2)),
@@ -401,34 +358,31 @@ class AgendaScreen extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Expanded(
-                    child: InkWell(
-                      onTap: pickDate,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            '${settings.salonName.toUpperCase()} · ${selectedDate.day.toString().padLeft(2, '0')} ${monthShort.toUpperCase()}',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: KineticText.mono(
-                              size: 10.5,
-                              weight: FontWeight.w800,
-                              color: k.muted,
-                            ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '${settings.salonName.toUpperCase()} · ${selectedDate.day.toString().padLeft(2, '0')} ${monthShort.toUpperCase()}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: KineticText.mono(
+                            size: 10,
+                            weight: FontWeight.w800,
+                            color: k.muted,
                           ),
-                          const SizedBox(height: 2),
-                          Text(
-                            Formatters.time(now),
-                            style: KineticText.mono(
-                              size: 28,
-                              weight: FontWeight.w900,
-                              color: k.ink,
-                              height: 1.0,
-                              letterSpacing: -0.8,
-                            ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          Formatters.time(now),
+                          style: KineticText.mono(
+                            size: 26,
+                            weight: FontWeight.w900,
+                            color: k.ink,
+                            height: 1.0,
+                            letterSpacing: -0.8,
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                   ),
                   Column(
@@ -444,7 +398,7 @@ class AgendaScreen extends ConsumerWidget {
                             child: Text(
                               '${activeDayAppointments.length} ${strings.navAgenda.toUpperCase()}',
                               style: KineticText.mono(
-                                size: 10.5,
+                                size: 10,
                                 weight: FontWeight.w900,
                                 color: k.onSignal,
                               ),
@@ -476,11 +430,11 @@ class AgendaScreen extends ConsumerWidget {
                           ),
                         ],
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: 3),
                       Text(
                         '${Formatters.price(dayRevenue, symbol: settings.currencySymbol)} EST.',
                         style: KineticText.mono(
-                          size: 11.5,
+                          size: 11,
                           weight: FontWeight.w900,
                           color: k.ink,
                         ),
@@ -491,20 +445,31 @@ class AgendaScreen extends ConsumerWidget {
               ),
             ),
 
-            // Compact Week Date Strip
-            _KineticWeekStrip(
+            // Collapsible Week ↔ Full-Month Occupancy Calendar
+            KineticOccupancyCalendar(
               selectedDate: selectedDate,
+              expandedMonth: expandedMonth,
               data: data,
+              openHour: settings.openHour,
+              closeHour: settings.closeHour,
+              requiredDurationMinutes: requiredMin,
+              workerFilterId: workerFilterId,
               strings: strings,
-              onSelectDate: (d) =>
-                  ref.read(selectedDateProvider.notifier).state = d,
+              isTablet: false,
+              onSelectDate: selectDay,
+              onToggleExpanded: () => ref
+                  .read(calendarMonthExpandedProvider.notifier)
+                  .state = !expandedMonth,
+              onShiftPeriod: shiftCalendarPeriod,
+              onGoToday: goToday,
             ),
 
             // Stylist Filter Strip
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.fromLTRB(14, 0, 14, 8),
+              padding: const EdgeInsets.fromLTRB(12, 6, 12, 6),
               decoration: BoxDecoration(
+                color: k.bg,
                 border:
                     Border(bottom: BorderSide(color: k.softLine, width: 1.2)),
               ),
@@ -550,13 +515,18 @@ class AgendaScreen extends ConsumerWidget {
                       strings: strings,
                       multiStylistColumns: false,
                       selectedAppointmentId: null,
+                      stagedSlot: draft.stagedSlot,
+                      stagedWorkerId: draft.workerId,
+                      stagedDurationMinutes: requiredMin,
                       onAppointmentTap: openAppointment,
-                      onEmptySlotTap: (slotStart, wId) =>
-                          showAppointmentEditorModal(
-                        context,
-                        initialStartTime: slotStart,
-                        initialWorkerId: wId ?? workerFilterId,
-                      ),
+                      onEmptySlotTap: (slotStart, wId) {
+                        stageSlot(slotStart, wId ?? workerFilterId);
+                        showQuickBookPadModal(
+                          context,
+                          initialSlotTime: slotStart,
+                          initialWorkerId: wId ?? workerFilterId,
+                        );
+                      },
                     )
                   : KineticScheduleMatrix(
                       date: selectedDate,
@@ -566,6 +536,11 @@ class AgendaScreen extends ConsumerWidget {
                       currencySymbol: settings.currencySymbol,
                       strings: strings,
                       selectedAppointmentId: null,
+                      stagedSlot: draft.stagedSlot,
+                      stagedWorkerId: draft.workerId,
+                      requiredDurationMinutes: requiredMin,
+                      nextFittingGap: nextFittingGap,
+                      onJumpToNextFit: jumpToNextFit,
                       onTapAppointment: openAppointment,
                       onTapGap: onTapGap,
                       onQuickAdvance: quickAdvance,
@@ -585,15 +560,20 @@ class AgendaScreen extends ConsumerWidget {
                   Expanded(
                     flex: 6,
                     child: InkWell(
-                      onTap: () => showQuickBookPadModal(
-                        context,
-                        initialSlotTime:
-                            freeGaps.isNotEmpty ? freeGaps.first.startTime : null,
-                        initialWorkerId: workerFilterId ??
-                            (freeGaps.isNotEmpty
-                                ? freeGaps.first.workerId
-                                : null),
-                      ),
+                      onTap: () {
+                        final targetGap = freeGaps.isNotEmpty
+                            ? freeGaps.first
+                            : nextFittingGap;
+                        if (targetGap != null) {
+                          stageSlot(targetGap.startTime, targetGap.workerId);
+                        }
+                        showQuickBookPadModal(
+                          context,
+                          initialSlotTime: targetGap?.startTime,
+                          initialWorkerId:
+                              workerFilterId ?? targetGap?.workerId,
+                        );
+                      },
                       child: Container(
                         padding: const EdgeInsets.symmetric(vertical: 12),
                         color: k.signal,
@@ -620,7 +600,7 @@ class AgendaScreen extends ConsumerWidget {
                         padding: const EdgeInsets.symmetric(vertical: 11),
                         decoration: BoxDecoration(
                           color: k.bg,
-                          border: Border.all(color: k.line, width: 1.5),
+                          border: Border.all(color: k.softLine, width: 1.5),
                         ),
                         alignment: Alignment.center,
                         child: Text(
@@ -663,7 +643,7 @@ class _ModeButton extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
         decoration: BoxDecoration(
           color: active ? k.signal : k.panel,
           border: Border.all(
@@ -674,7 +654,7 @@ class _ModeButton extends StatelessWidget {
         child: Text(
           label,
           style: KineticText.mono(
-            size: 11,
+            size: 10.5,
             weight: FontWeight.w900,
             color: active ? k.onSignal : k.ink,
           ),
@@ -708,7 +688,7 @@ class _StylistFilterKey extends StatelessWidget {
         decoration: BoxDecoration(
           color: selected
               ? k.signal.withValues(alpha: isDark ? 0.24 : 0.14)
-              : k.bg,
+              : k.panel,
           border: Border.all(
             color: selected ? k.signal : k.softLine,
             width: selected ? 1.8 : 1.2,
@@ -735,100 +715,6 @@ class _StylistFilterKey extends StatelessWidget {
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _KineticWeekStrip extends StatelessWidget {
-  const _KineticWeekStrip({
-    required this.selectedDate,
-    required this.data,
-    required this.strings,
-    required this.onSelectDate,
-  });
-
-  final DateTime selectedDate;
-  final SalonDataState data;
-  final AppStrings strings;
-  final ValueChanged<DateTime> onSelectDate;
-
-  @override
-  Widget build(BuildContext context) {
-    final k = context.k;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final weekStart = Formatters.startOfWeek(selectedDate);
-    final today = DateTime.now();
-
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
-      child: Row(
-        children: List.generate(7, (i) {
-          final day = weekStart.add(Duration(days: i));
-          final isSelected = Formatters.isSameDay(day, selectedDate);
-          final isToday = Formatters.isSameDay(day, today);
-          final hasBookings =
-              data.appointmentsForDay(day).any((a) => a.status.isActive);
-
-          return Expanded(
-            child: GestureDetector(
-              onTap: () => onSelectDate(day),
-              child: Container(
-                margin: EdgeInsets.only(right: i == 6 ? 0 : 4),
-                padding: const EdgeInsets.symmetric(vertical: 6),
-                decoration: BoxDecoration(
-                  color: isSelected
-                      ? k.signal
-                      : (isToday
-                          ? k.signal.withValues(alpha: isDark ? 0.16 : 0.09)
-                          : k.panel),
-                  border: Border.all(
-                    color: isSelected
-                        ? k.signal
-                        : (isToday
-                            ? k.signal.withValues(alpha: 0.65)
-                            : k.softLine),
-                    width: isToday || isSelected ? 1.5 : 1,
-                  ),
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      strings.weekdayShort(day.weekday).toUpperCase(),
-                      style: KineticText.mono(
-                        size: 9.5,
-                        weight: FontWeight.w800,
-                        color: isSelected
-                            ? k.onSignal.withValues(alpha: 0.85)
-                            : (isToday ? k.signal : k.muted),
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      day.day.toString().padLeft(2, '0'),
-                      style: KineticText.mono(
-                        size: 13.5,
-                        weight: FontWeight.w900,
-                        color: isSelected
-                            ? k.onSignal
-                            : (isToday ? k.signal : k.ink),
-                      ),
-                    ),
-                    const SizedBox(height: 3),
-                    Container(
-                      width: 12,
-                      height: 2,
-                      color: hasBookings
-                          ? (isSelected ? k.onSignal : k.signal)
-                          : Colors.transparent,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          );
-        }),
       ),
     );
   }

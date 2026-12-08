@@ -23,6 +23,11 @@ class KineticScheduleMatrix extends StatelessWidget {
     required this.onTapAppointment,
     required this.onTapGap,
     required this.onQuickAdvance,
+    this.stagedSlot,
+    this.stagedWorkerId,
+    this.requiredDurationMinutes = 30,
+    this.nextFittingGap,
+    this.onJumpToNextFit,
     this.isPhone = false,
   });
 
@@ -36,6 +41,11 @@ class KineticScheduleMatrix extends StatelessWidget {
   final ValueChanged<Appointment> onTapAppointment;
   final ValueChanged<FreeGap> onTapGap;
   final ValueChanged<Appointment> onQuickAdvance;
+  final DateTime? stagedSlot;
+  final String? stagedWorkerId;
+  final int requiredDurationMinutes;
+  final FreeGap? nextFittingGap;
+  final ValueChanged<FreeGap>? onJumpToNextFit;
   final bool isPhone;
 
   @override
@@ -58,15 +68,18 @@ class KineticScheduleMatrix extends StatelessWidget {
           )
         : null;
 
-    // Merge appointments + up to 4 most useful free gaps chronologically
-    final limitedGaps = freeGaps.take(isPhone ? 3 : 4).toList();
+    // Merge appointments + up to 5 fitting free gaps chronologically
+    final limitedGaps = freeGaps.take(isPhone ? 4 : 5).toList();
     final entries = <_MatrixEntry>[
       for (final a in appointments)
         _MatrixEntry(time: a.startTime, appointment: a),
       for (final g in limitedGaps) _MatrixEntry(time: g.startTime, gap: g),
     ]..sort((a, b) => a.time.compareTo(b.time));
 
-    if (entries.isEmpty) {
+    final showNoFitBanner =
+        freeGaps.isEmpty && nextFittingGap != null && onJumpToNextFit != null;
+
+    if (entries.isEmpty && !showNoFitBanner) {
       return EmptyStateCard(
         icon: Icons.schedule,
         title: strings.noAppointmentsDay,
@@ -81,7 +94,7 @@ class KineticScheduleMatrix extends StatelessWidget {
         isPhone ? 14 : 16,
         isPhone ? 24 : 24,
       ),
-      itemCount: entries.length + 1,
+      itemCount: entries.length + 1 + (showNoFitBanner ? 1 : 0),
       separatorBuilder: (_, __) => const SizedBox(height: 8),
       itemBuilder: (context, index) {
         if (index == 0) {
@@ -98,22 +111,141 @@ class KineticScheduleMatrix extends StatelessWidget {
                 ),
               ),
               Text(
-                '${data.workers.where((w) => w.active).length} ${strings.activeStylists.toUpperCase()}',
+                '${freeGaps.length} ${strings.fitsSlot} ${Formatters.duration(requiredDurationMinutes).toUpperCase()}',
                 style: KineticText.mono(
                   size: 10.5,
                   weight: FontWeight.w800,
-                  color: k.muted,
+                  color: freeGaps.isNotEmpty ? k.signal : k.muted,
                 ),
               ),
             ],
           );
         }
 
-        final entry = entries[index - 1];
+        if (showNoFitBanner && index == 1) {
+          final nf = nextFittingGap!;
+          final nfWorker =
+              nf.workerId != null ? data.workerById(nf.workerId!) : null;
+          final nfMonth = strings
+              .monthFull(nf.startTime.month)
+              .substring(0, 3)
+              .toUpperCase();
+          return KineticDashedBox(
+            color: k.signal,
+            onTap: () => onJumpToNextFit!(nf),
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          strings.noFitToday.toUpperCase(),
+                          style: KineticText.mono(
+                            size: 11,
+                            weight: FontWeight.w900,
+                            color: k.ink,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          '${strings.weekdayShort(nf.startTime.weekday).toUpperCase()} ${nf.startTime.day.toString().padLeft(2, '0')} $nfMonth · ${Formatters.time(nf.startTime)}${nfWorker != null ? ' · ${nfWorker.name.split(' ').first.toUpperCase()}' : ''}',
+                          style: KineticText.mono(
+                            size: 11.5,
+                            weight: FontWeight.w800,
+                            color: k.signal,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
+                    color: k.signal,
+                    child: Text(
+                      '${strings.jumpNextFit} →',
+                      style: KineticText.mono(
+                        size: 10,
+                        weight: FontWeight.w900,
+                        color: k.onSignal,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        }
+
+        final entryIdx = index - 1 - (showNoFitBanner ? 1 : 0);
+        final entry = entries[entryIdx];
         if (entry.gap != null) {
           final g = entry.gap!;
           final worker =
               g.workerId != null ? data.workerById(g.workerId!) : null;
+          final isStaged = stagedSlot != null &&
+              stagedSlot!.year == g.startTime.year &&
+              stagedSlot!.month == g.startTime.month &&
+              stagedSlot!.day == g.startTime.day &&
+              stagedSlot!.hour == g.startTime.hour &&
+              stagedSlot!.minute == g.startTime.minute &&
+              (stagedWorkerId == null ||
+                  g.workerId == null ||
+                  stagedWorkerId == g.workerId);
+
+          if (isStaged) {
+            return Material(
+              color: k.signal,
+              child: InkWell(
+                onTap: () => onTapGap(g),
+                child: Padding(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+                  child: Row(
+                    children: [
+                      Icon(Icons.check_box, size: 15, color: k.onSignal),
+                      const SizedBox(width: 8),
+                      Text(
+                        Formatters.time(g.startTime),
+                        style: KineticText.mono(
+                          size: 13.5,
+                          weight: FontWeight.w900,
+                          color: k.onSignal,
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          '${strings.selectedSlotTag}${worker != null ? ' · ${worker.name.split(' ').first.toUpperCase()}' : ''}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: KineticText.mono(
+                            size: 11.5,
+                            weight: FontWeight.w900,
+                            color: k.onSignal,
+                          ),
+                        ),
+                      ),
+                      Text(
+                        Formatters.duration(requiredDurationMinutes)
+                            .toUpperCase(),
+                        style: KineticText.mono(
+                          size: 11,
+                          weight: FontWeight.w900,
+                          color: k.onSignal,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          }
+
           return KineticDashedBox(
             color: k.signal,
             onTap: () => onTapGap(g),
