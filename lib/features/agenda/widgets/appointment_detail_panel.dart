@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/app_strings.dart';
 import '../../../core/responsive/breakpoints.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/salon_ui_widgets.dart';
 import '../../../data/models/appointment.dart';
@@ -55,7 +56,6 @@ class AppointmentDetailPanel extends ConsumerWidget {
     final client = data.clientById(appointment.clientId);
     final worker = data.workerById(appointment.workerId);
     final services = data.servicesForAppointment(appointment);
-    final accent = worker?.color ?? scheme.primary;
     final nextStatus = appointment.status.nextStatus;
 
     Future<void> confirmDelete() async {
@@ -93,49 +93,52 @@ class AppointmentDetailPanel extends ConsumerWidget {
       }
     }
 
-    return Column(
+    return Container(
+      color: context.k.panel,
+      child: Column(
       mainAxisSize: isModal ? MainAxisSize.min : MainAxisSize.max,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // Header strip with stylist accent
+        // Inverted Solid-Ink Header strip
         Container(
-          padding: const EdgeInsets.fromLTRB(20, 16, 12, 14),
+          padding: const EdgeInsets.fromLTRB(16, 14, 10, 14),
           decoration: BoxDecoration(
-            color: accent.withValues(alpha: 0.10),
-            border: Border(bottom: BorderSide(color: scheme.outlineVariant)),
+            color: context.k.ink,
+            border: Border(bottom: BorderSide(color: context.k.line, width: 1.5)),
           ),
           child: Row(
             children: [
               Container(
-                width: 5,
-                height: 38,
-                decoration: BoxDecoration(
-                  color: accent,
-                  borderRadius: BorderRadius.circular(4),
-                ),
+                width: 4,
+                height: 36,
+                color: context.k.signal,
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: 11),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      appointment.title.isNotEmpty
-                          ? appointment.title
-                          : strings.appointmentDetails,
+                      (appointment.title.isNotEmpty
+                              ? appointment.title
+                              : strings.appointmentDetails)
+                          .toUpperCase(),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w800,
-                          ),
+                      style: KineticText.mono(
+                        size: 13.5,
+                        weight: FontWeight.w900,
+                        color: context.k.bg,
+                      ),
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      '${strings.formatLongDate(appointment.startTime)} · ${Formatters.timeRange(appointment.startTime, appointment.durationMinutes)}',
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: scheme.onSurfaceVariant,
-                            fontWeight: FontWeight.w500,
-                          ),
+                      '${strings.formatLongDate(appointment.startTime).toUpperCase()} · ${Formatters.timeRange(appointment.startTime, appointment.durationMinutes)}',
+                      style: KineticText.mono(
+                        size: 10.5,
+                        weight: FontWeight.w700,
+                        color: context.k.bg.withValues(alpha: 0.78),
+                      ),
                     ),
                   ],
                 ),
@@ -146,7 +149,7 @@ class AppointmentDetailPanel extends ConsumerWidget {
                   context,
                   existing: appointment,
                 ),
-                icon: const Icon(Icons.edit_outlined, size: 20),
+                icon: Icon(Icons.edit_outlined, size: 19, color: context.k.bg),
               ),
               if (isModal || onClose != null)
                 IconButton(
@@ -158,7 +161,7 @@ class AppointmentDetailPanel extends ConsumerWidget {
                       onClose?.call();
                     }
                   },
-                  icon: const Icon(Icons.close, size: 20),
+                  icon: Icon(Icons.close, size: 19, color: context.k.bg),
                 ),
             ],
           ),
@@ -354,6 +357,7 @@ class AppointmentDetailPanel extends ConsumerWidget {
           ),
         ),
       ],
+    ),
     );
   }
 }

@@ -466,16 +466,17 @@ class _ProductCard extends StatelessWidget {
     final low = product.isLowStock;
     return Card(
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(4),
         side: BorderSide(
           color: low
-              ? scheme.error.withValues(alpha: 0.45)
+              ? scheme.error.withValues(alpha: 0.65)
               : scheme.outlineVariant,
+          width: 1.5,
         ),
       ),
       child: InkWell(
         onTap: onEdit,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(4),
         child: Padding(
           padding: const EdgeInsets.all(15),
           child: Column(

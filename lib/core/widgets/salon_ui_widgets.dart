@@ -19,34 +19,29 @@ class StatusBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = AppTheme.statusColor(status, Theme.of(context).brightness);
+    final isLive = status == AppointmentStatus.inProgress;
+    final k = context.k;
     return Container(
       padding: EdgeInsets.symmetric(
-        horizontal: compact ? 7 : 10,
-        vertical: compact ? 2.5 : 4.5,
+        horizontal: compact ? 6 : 8,
+        vertical: compact ? 2 : 3.5,
       ),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: color.withValues(alpha: 0.32)),
+        color: isLive ? k.signal : color.withValues(alpha: 0.14),
+        borderRadius: BorderRadius.circular(2),
+        border: Border.all(
+          color: isLive ? k.signal : color.withValues(alpha: 0.45),
+          width: 1,
+        ),
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: compact ? 6 : 7,
-            height: compact ? 6 : 7,
-            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-          ),
-          const SizedBox(width: 5),
-          Text(
-            strings.statusLabel(status),
-            style: TextStyle(
-              color: color,
-              fontSize: compact ? 10.5 : 12,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ],
+      child: Text(
+        strings.statusLabel(status).toUpperCase(),
+        style: KineticText.mono(
+          color: isLive ? k.onSignal : color,
+          size: compact ? 9.5 : 10.5,
+          weight: FontWeight.w800,
+          letterSpacing: 0.5,
+        ),
       ),
     );
   }
@@ -68,25 +63,25 @@ class StylistAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final k = context.k;
     return Container(
       width: radius * 2,
       height: radius * 2,
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.16),
-        shape: BoxShape.circle,
+        color: showBorder ? color : color.withValues(alpha: 0.14),
+        borderRadius: BorderRadius.circular(3),
         border: Border.all(
-          color: showBorder ? color : color.withValues(alpha: 0.45),
-          width: showBorder ? 2 : 1.2,
+          color: showBorder ? k.line : color,
+          width: 1.5,
         ),
       ),
       alignment: Alignment.center,
       child: Text(
         initials,
-        style: TextStyle(
-          color: color,
-          fontWeight: FontWeight.w700,
-          fontSize: radius * 0.72,
-          letterSpacing: -0.2,
+        style: KineticText.mono(
+          color: showBorder ? Colors.white : color,
+          weight: FontWeight.w900,
+          size: radius * 0.68,
         ),
       ),
     );
@@ -109,48 +104,55 @@ class EmptyStateCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final k = context.k;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(28),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 64,
-              height: 64,
-              decoration: BoxDecoration(
-                color: scheme.primaryContainer.withValues(alpha: 0.6),
-                shape: BoxShape.circle,
+        child: Container(
+          padding: const EdgeInsets.all(24),
+          constraints: const BoxConstraints(maxWidth: 380),
+          decoration: BoxDecoration(
+            color: k.panel,
+            borderRadius: BorderRadius.circular(4),
+            border: Border.all(color: k.softLine, width: 1.5),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  color: k.bg,
+                  borderRadius: BorderRadius.circular(3),
+                  border: Border.all(color: k.line, width: 1.5),
+                ),
+                child: Icon(icon, size: 22, color: k.signal),
               ),
-              child: Icon(icon, size: 30, color: scheme.primary),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              title,
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-            ),
-            if (subtitle != null) ...[
-              const SizedBox(height: 6),
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 320),
-                child: Text(
-                  subtitle!,
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: scheme.onSurfaceVariant,
-                      ),
+              const SizedBox(height: 14),
+              Text(
+                title.toUpperCase(),
+                textAlign: TextAlign.center,
+                style: KineticText.mono(
+                  size: 13.5,
+                  weight: FontWeight.w800,
+                  color: k.ink,
                 ),
               ),
+              if (subtitle != null) ...[
+                const SizedBox(height: 6),
+                Text(
+                  subtitle!,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 12.5, color: k.muted),
+                ),
+              ],
+              if (action != null) ...[
+                const SizedBox(height: 16),
+                action!,
+              ],
             ],
-            if (action != null) ...[
-              const SizedBox(height: 18),
-              action!,
-            ],
-          ],
+          ),
         ),
       ),
     );
@@ -173,25 +175,26 @@ class MetricTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final tint = accent ?? scheme.primary;
+    final k = context.k;
+    final tint = accent ?? k.signal;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
-        color: scheme.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: scheme.outlineVariant),
+        color: k.panel,
+        borderRadius: BorderRadius.circular(4),
+        border: Border.all(color: k.softLine, width: 1.5),
       ),
       child: Row(
         children: [
           Container(
-            width: 36,
-            height: 36,
+            width: 34,
+            height: 34,
             decoration: BoxDecoration(
-              color: tint.withValues(alpha: 0.13),
-              borderRadius: BorderRadius.circular(11),
+              color: tint.withValues(alpha: 0.14),
+              borderRadius: BorderRadius.circular(3),
+              border: Border.all(color: tint.withValues(alpha: 0.5)),
             ),
-            child: Icon(icon, size: 18, color: tint),
+            child: Icon(icon, size: 17, color: tint),
           ),
           const SizedBox(width: 11),
           Expanded(
@@ -203,18 +206,21 @@ class MetricTile extends StatelessWidget {
                   value,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -0.3,
-                      ),
+                  style: KineticText.mono(
+                    size: 16,
+                    weight: FontWeight.w900,
+                    color: k.ink,
+                  ),
                 ),
                 Text(
-                  label,
+                  label.toUpperCase(),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color: scheme.onSurfaceVariant,
-                      ),
+                  style: KineticText.mono(
+                    size: 10,
+                    weight: FontWeight.w700,
+                    color: k.muted,
+                  ),
                 ),
               ],
             ),
@@ -223,4 +229,71 @@ class MetricTile extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Sharp dashed border container for KINETIC MONO free-gap slots.
+class KineticDashedBox extends StatelessWidget {
+  const KineticDashedBox({
+    super.key,
+    required this.color,
+    required this.child,
+    this.fillColor,
+    this.onTap,
+  });
+
+  final Color color;
+  final Color? fillColor;
+  final Widget child;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return CustomPaint(
+      painter: _DashedRectPainter(color: color),
+      child: Material(
+        color: fillColor ?? color.withValues(alpha: 0.07),
+        child: InkWell(
+          onTap: onTap,
+          child: child,
+        ),
+      ),
+    );
+  }
+}
+
+class _DashedRectPainter extends CustomPainter {
+  _DashedRectPainter({required this.color});
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 1.5
+      ..style = PaintingStyle.stroke;
+
+    const dash = 6.0;
+    const gap = 4.0;
+
+    void drawDashedLine(Offset start, Offset end) {
+      final total = (end - start).distance;
+      final dir = (end - start) / total;
+      double pos = 0;
+      while (pos < total) {
+        final next = (pos + dash).clamp(0.0, total);
+        canvas.drawLine(start + dir * pos, start + dir * next, paint);
+        pos += dash + gap;
+      }
+    }
+
+    drawDashedLine(Offset.zero, Offset(size.width, 0));
+    drawDashedLine(Offset(size.width, 0), Offset(size.width, size.height));
+    drawDashedLine(Offset(size.width, size.height), Offset(0, size.height));
+    drawDashedLine(Offset(0, size.height), Offset.zero);
+  }
+
+  @override
+  bool shouldRepaint(covariant _DashedRectPainter oldDelegate) =>
+      oldDelegate.color != color;
 }

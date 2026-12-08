@@ -17,6 +17,31 @@ class AppStrings {
   String get navCatalog => t('Catálogo', 'Catalog');
   String get navSettings => t('Ajustes', 'Settings');
 
+  // Short mobile indexed nav labels
+  String get navShortAgenda => t('HOY', 'NOW');
+  String get navShortClients => t('CLI', 'CLI');
+  String get navShortWorkers => t('EQP', 'TEAM');
+  String get navShortCatalog => t('CAT', 'MENU');
+  String get navShortSettings => t('CFG', 'SET');
+
+  // Kinetic Mono / Quick-Pad labels
+  String get quickPadTitle => t('QUICK-PAD · 3 TOQUES', 'QUICK-PAD · 3 TAPS');
+  String get quickBook => t('CITA RÁPIDA', 'QUICK BOOK');
+  String get cashRegister => t('CAJA', 'CHECKOUT');
+  String get freeSlot => t('HUECO LIBRE', 'OPEN SLOT');
+  String get nextFree => t('SIG. HUECO', 'NEXT FREE');
+  String get nowLabel => t('AHORA', 'NOW');
+  String get nextLabel => t('SIGUIENTE', 'NEXT');
+  String get reserveAction => t('RESERVAR', 'BOOK');
+  String get timetableMode => t('MATRIZ', 'MATRIX');
+  String get gridMode => t('COLUMNAS', 'GRID');
+  String get bookedFeedback => t('Cita reservada', 'Appointment booked');
+  String get todayCheckoutTitle => t('Caja del día', 'Daily checkout');
+  String get pendingCheckout => t('Pendientes de cobro', 'Pending checkout');
+  String get collectedToday => t('Cobrado hoy', 'Collected today');
+  String get markPaid => t('COBRAR', 'CHARGE');
+  String get allSettled => t('Todo cobrado por hoy', 'All appointments settled');
+
   // Common actions
   String get save => t('Guardar', 'Save');
   String get cancel => t('Cancelar', 'Cancel');

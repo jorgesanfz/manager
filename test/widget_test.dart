@@ -26,7 +26,7 @@ void main() {
         id: '1',
         clientId: 'c1',
         workerId: 'w1',
-        startTime: DateTime(2026, 12, 6, 10, 0),
+        startTime: DateTime(2026, 12, 8, 10, 0),
         durationMinutes: 60,
         status: AppointmentStatus.confirmed,
       );
@@ -34,7 +34,7 @@ void main() {
         id: '2',
         clientId: 'c2',
         workerId: 'w1',
-        startTime: DateTime(2026, 12, 6, 10, 30),
+        startTime: DateTime(2026, 12, 8, 10, 30),
         durationMinutes: 45,
         status: AppointmentStatus.scheduled,
       );
@@ -42,7 +42,7 @@ void main() {
         id: '3',
         clientId: 'c2',
         workerId: 'w1',
-        startTime: DateTime(2026, 12, 6, 11, 0),
+        startTime: DateTime(2026, 12, 8, 11, 0),
         durationMinutes: 30,
         status: AppointmentStatus.scheduled,
       );
@@ -57,8 +57,8 @@ void main() {
     });
   });
 
-  group('Adaptive Phone Layout (iPhone / Android Phone)', () {
-    testWidgets('uses NavigationBar and navigates across all 5 tabs cleanly',
+  group('KINETIC MONO Phone Layout (iPhone / Android Phone)', () {
+    testWidgets('renders indexed footer, thumb-zone deck, and switches tabs cleanly',
         (tester) async {
       tester.view.physicalSize = const Size(390, 844);
       tester.view.devicePixelRatio = 1.0;
@@ -67,44 +67,45 @@ void main() {
       await tester.pumpWidget(_buildTestApp(surfaceSize: const Size(390, 844)));
       await tester.pumpAndSettle();
 
-      // Phone shell uses bottom NavigationBar (not NavigationRail)
-      expect(find.byType(NavigationBar), findsOneWidget);
-      expect(find.byType(NavigationRail), findsNothing);
+      // Indexed mono bottom bar + thumb-zone action deck visible
+      expect(find.byKey(const Key('kinetic_phone_bottombar')), findsOneWidget);
+      expect(find.byKey(const Key('kinetic_tablet_topbar')), findsNothing);
+      expect(find.text('+ CITA RÁPIDA'), findsOneWidget);
+      expect(find.textContaining('CAJA'), findsOneWidget);
 
-      // Navigate to Clients
-      await tester.tap(find.text('Clientes'));
+      // Open Quick-Pad modal from thumb-zone key
+      await tester.tap(find.text('+ CITA RÁPIDA'));
+      await tester.pumpAndSettle();
+      expect(find.text('QUICK-PAD · 3 TOQUES'), findsOneWidget);
+      await tester.tap(find.byIcon(Icons.close));
+      await tester.pumpAndSettle();
+
+      // Navigate across indexed phone tabs
+      await tester.tap(find.text('02 CLI'));
       await tester.pumpAndSettle();
       expect(find.textContaining('Elena Martínez'), findsOneWidget);
 
-      // Navigate to Stylists (Equipo)
-      await tester.tap(find.text('Equipo'));
+      await tester.tap(find.text('03 EQP'));
       await tester.pumpAndSettle();
       expect(find.text('Clara Navarro'), findsOneWidget);
 
-      // Navigate to Catalog (Services -> Products)
-      await tester.tap(find.text('Catálogo'));
+      await tester.tap(find.text('04 CAT'));
       await tester.pumpAndSettle();
       expect(find.text('Balayage & Matiz'), findsOneWidget);
 
-      await tester.tap(find.textContaining('Productos'));
-      await tester.pumpAndSettle();
-      expect(find.text('Champú Botánico Salvia 250ml'), findsOneWidget);
-
-      // Navigate to Settings & switch language to English
-      await tester.tap(find.text('Ajustes'));
+      // Settings -> switch to English reactively
+      await tester.tap(find.text('05 CFG'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('English'));
       await tester.pumpAndSettle();
 
-      // Verify entire UI reactively translated
-      expect(find.text('Schedule'), findsOneWidget);
-      expect(find.text('Stylists'), findsOneWidget);
-      expect(find.text('Settings'), findsWidgets);
+      expect(find.text('01 NOW'), findsOneWidget);
+      expect(find.text('03 TEAM'), findsOneWidget);
     });
   });
 
-  group('Adaptive Tablet Layout (iPad / Android Tablet)', () {
-    testWidgets('uses NavigationRail, multi-stylist columns, and master-detail',
+  group('KINETIC MONO Tablet Layout (iPad / Android Tablet)', () {
+    testWidgets('landscape tablet shows Swiss telemetry bar, Schedule Matrix, and Quick-Pad',
         (tester) async {
       tester.view.physicalSize = const Size(1280, 800);
       tester.view.devicePixelRatio = 1.0;
@@ -114,33 +115,32 @@ void main() {
           .pumpWidget(_buildTestApp(surfaceSize: const Size(1280, 800)));
       await tester.pumpAndSettle();
 
-      // Tablet shell uses NavigationRail (not NavigationBar)
-      expect(find.byType(NavigationRail), findsOneWidget);
-      expect(find.byType(NavigationBar), findsNothing);
+      // Top Swiss telemetry bar + always-on Quick-Pad visible
+      expect(find.byKey(const Key('kinetic_tablet_topbar')), findsOneWidget);
+      expect(find.byKey(const Key('kinetic_phone_bottombar')), findsNothing);
+      expect(find.text('QUICK-PAD · 3 TOQUES'), findsOneWidget);
+      expect(find.byKey(const Key('quick_pad_reserve_btn')), findsOneWidget);
 
-      // Multi-stylist reception columns visible on Agenda
+      // Switch Schedule Canvas to Multi-Stylist Grid and Week View
+      await tester.tap(find.text('COLUMNAS'));
+      await tester.pumpAndSettle();
       expect(find.text('Clara Navarro'), findsOneWidget);
-      expect(find.text('Mateo Soler'), findsOneWidget);
-      expect(find.text('Resumen del día'), findsOneWidget);
 
-      // Switch to Week View on tablet
-      await tester.tap(find.text('Semana'));
+      await tester.tap(find.text('SEMANA'));
       await tester.pumpAndSettle();
       expect(find.text('Lun'), findsOneWidget);
-      expect(find.text('Dom'), findsOneWidget);
 
-      // Clients master-detail split view shows selected client hair notes
-      await tester.tap(find.text('Clientes'));
+      // Navigate via Swiss indexed top tabs
+      await tester.tap(find.text('02 CLIENTES'));
       await tester.pumpAndSettle();
       expect(find.text('Historial de citas'), findsOneWidget);
 
-      // Stylists master-detail split view
-      await tester.tap(find.text('Equipo'));
+      await tester.tap(find.text('03 EQUIPO'));
       await tester.pumpAndSettle();
       expect(find.text('Agenda del estilista'), findsOneWidget);
     });
 
-    testWidgets('portrait tablet (768x1024) renders compact rail and catalog stock stepper',
+    testWidgets('portrait tablet (768x1024) renders cleanly with stock stepper and dark mode',
         (tester) async {
       tester.view.physicalSize = const Size(768, 1024);
       tester.view.devicePixelRatio = 1.0;
@@ -150,11 +150,10 @@ void main() {
           .pumpWidget(_buildTestApp(surfaceSize: const Size(768, 1024)));
       await tester.pumpAndSettle();
 
-      expect(find.byType(NavigationRail), findsOneWidget);
-      expect(find.byType(NavigationBar), findsNothing);
+      expect(find.byKey(const Key('kinetic_tablet_topbar')), findsOneWidget);
 
-      // Go to Catalog -> Products and increment stock
-      await tester.tap(find.text('Catálogo'));
+      // Compact indexed tab 04 CAT
+      await tester.tap(find.text('04 CAT'));
       await tester.pumpAndSettle();
       await tester.tap(find.textContaining('Productos'));
       await tester.pumpAndSettle();
@@ -170,7 +169,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Stock: 13'), findsOneWidget);
 
-      // Switch to dark theme via rail trailing button
+      // Toggle dark mode from Swiss top bar
       await tester.tap(find.byIcon(Icons.dark_mode_outlined));
       await tester.pumpAndSettle();
       expect(find.byIcon(Icons.light_mode_outlined), findsOneWidget);

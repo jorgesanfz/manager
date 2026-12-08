@@ -131,16 +131,16 @@ class _ClientsScreenState extends ConsumerState<ClientsScreen> {
                             ? scheme.primaryContainer.withValues(alpha: 0.45)
                             : scheme.surface,
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: BorderRadius.circular(4),
                           side: BorderSide(
                             color: isSelected
                                 ? scheme.primary
                                 : scheme.outlineVariant,
-                            width: isSelected ? 1.5 : 1,
+                            width: isSelected ? 2 : 1.5,
                           ),
                         ),
                         child: InkWell(
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: BorderRadius.circular(4),
                           onTap: () {
                             if (isTablet) {
                               setState(() => _selectedClientId = client.id);

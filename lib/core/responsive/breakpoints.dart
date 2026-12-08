@@ -36,7 +36,13 @@ Future<T?> showAdaptiveModal<T>({
       builder: (ctx) => Dialog(
         insetPadding: const EdgeInsets.symmetric(horizontal: 32, vertical: 24),
         clipBehavior: Clip.antiAlias,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(4),
+          side: BorderSide(
+            color: Theme.of(ctx).colorScheme.outline,
+            width: 2,
+          ),
+        ),
         child: ConstrainedBox(
           constraints: BoxConstraints(
             maxWidth: maxDialogWidth,
@@ -52,10 +58,14 @@ Future<T?> showAdaptiveModal<T>({
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
-    showDragHandle: true,
+    showDragHandle: false,
     backgroundColor: Theme.of(context).colorScheme.surface,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+    shape: RoundedRectangleBorder(
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(6)),
+      side: BorderSide(
+        color: Theme.of(context).colorScheme.outline,
+        width: 2,
+      ),
     ),
     builder: (ctx) => Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(ctx).bottom),

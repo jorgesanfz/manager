@@ -387,7 +387,7 @@ class _StylistColumn extends StatelessWidget {
         color: Colors.transparent,
         child: InkWell(
           onTap: () => onAppointmentTap(a),
-          borderRadius: BorderRadius.circular(11),
+          borderRadius: BorderRadius.circular(3),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 140),
             padding: const EdgeInsets.fromLTRB(9, 5, 7, 4),
@@ -395,14 +395,14 @@ class _StylistColumn extends StatelessWidget {
               color: isCancelled
                   ? scheme.surfaceContainerHighest.withValues(alpha: 0.7)
                   : accent.withValues(alpha: isDark ? 0.25 : 0.13),
-              borderRadius: BorderRadius.circular(11),
+              borderRadius: BorderRadius.circular(3),
               border: Border.all(
                 color: isSelected
                     ? accent
                     : (isCancelled
                         ? scheme.outlineVariant
-                        : accent.withValues(alpha: 0.42)),
-                width: isSelected ? 2 : 1,
+                        : accent.withValues(alpha: 0.55)),
+                width: isSelected ? 2 : 1.2,
               ),
             ),
             child: Stack(
@@ -414,12 +414,7 @@ class _StylistColumn extends StatelessWidget {
                   bottom: -4,
                   child: Container(
                     width: 4,
-                    decoration: BoxDecoration(
-                      color: isCancelled ? scheme.outline : accent,
-                      borderRadius: const BorderRadius.horizontal(
-                        left: Radius.circular(11),
-                      ),
-                    ),
+                    color: isCancelled ? scheme.outline : accent,
                   ),
                 ),
                 Column(

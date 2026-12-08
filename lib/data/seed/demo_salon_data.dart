@@ -31,28 +31,28 @@ class DemoSalonData {
         name: 'Clara Navarro',
         phone: '+34 612 340 111',
         role: 'Directora · Colorista',
-        colorValue: 0xFF3D5A4C, // Deep Sage
+        colorValue: 0xFF1B6B72, // Mineral Petrol
       ),
       const Worker(
         id: 'w-mateo',
         name: 'Mateo Soler',
         phone: '+34 622 891 204',
         role: 'Estilista Senior · Corte',
-        colorValue: 0xFFB87D63, // Terracotta Clay
+        colorValue: 0xFF2F4858, // Deep Slate
       ),
       const Worker(
         id: 'w-sofia',
         name: 'Sofía Vidal',
         phone: '+34 633 410 589',
         role: 'Peinados · Tratamientos',
-        colorValue: 0xFF4F6D8A, // Calm Slate Blue
+        colorValue: 0xFF3A7D65, // Sea Pine
       ),
       const Worker(
         id: 'w-hugo',
         name: 'Hugo Serrano',
         phone: '+34 644 772 910',
         role: 'Barbería · Fade & Barba',
-        colorValue: 0xFF7B638C, // Muted Plum
+        colorValue: 0xFF8C5A44, // Muted Clay
       ),
     ];
 

@@ -12,9 +12,31 @@ import '../data/models/worker.dart';
 import '../data/repositories/salon_repository.dart';
 import '../data/repositories/sqlite_salon_repository.dart';
 
-enum AgendaViewMode { day, week }
+enum AgendaViewMode { matrix, grid, week }
 
 enum PhoneAgendaStyle { timeline, list }
+
+class FreeGap {
+  const FreeGap({
+    required this.startTime,
+    required this.durationMinutes,
+    this.workerId,
+  });
+
+  final DateTime startTime;
+  final int durationMinutes;
+  final String? workerId;
+}
+
+class QuickPadDraft {
+  const QuickPadDraft({
+    required this.slotTime,
+    this.workerId,
+  });
+
+  final DateTime slotTime;
+  final String? workerId;
+}
 
 final salonRepositoryProvider = Provider<SalonRepository>((ref) {
   if (kIsWeb) {
@@ -167,6 +189,60 @@ class SalonDataState {
     }
     return null;
   }
+
+  /// Finds open gaps >= 30m for a given day (optionally filtered to one stylist).
+  List<FreeGap> findFreeGaps({
+    required DateTime day,
+    required int openHour,
+    required int closeHour,
+    String? workerId,
+  }) {
+    final targetWorkers = workerId != null
+        ? workers.where((w) => w.id == workerId).toList()
+        : workers.where((w) => w.active).toList();
+    if (targetWorkers.isEmpty) return const [];
+
+    final dayStart = DateTime(day.year, day.month, day.day, openHour);
+    final dayEnd = DateTime(day.year, day.month, day.day, closeHour);
+    final gaps = <FreeGap>[];
+
+    for (final w in targetWorkers) {
+      final wAppts = appointmentsForDay(day)
+          .where((a) => a.workerId == w.id && a.status.isActive)
+          .toList()
+        ..sort((a, b) => a.startTime.compareTo(b.startTime));
+
+      DateTime cursor = dayStart;
+      for (final a in wAppts) {
+        if (a.startTime.isAfter(cursor)) {
+          final diff = a.startTime.difference(cursor).inMinutes;
+          if (diff >= 30) {
+            gaps.add(FreeGap(
+              startTime: cursor,
+              durationMinutes: diff,
+              workerId: w.id,
+            ));
+          }
+        }
+        if (a.endTime.isAfter(cursor)) {
+          cursor = a.endTime;
+        }
+      }
+      if (dayEnd.isAfter(cursor)) {
+        final tail = dayEnd.difference(cursor).inMinutes;
+        if (tail >= 30) {
+          gaps.add(FreeGap(
+            startTime: cursor,
+            durationMinutes: tail,
+            workerId: w.id,
+          ));
+        }
+      }
+    }
+
+    gaps.sort((a, b) => a.startTime.compareTo(b.startTime));
+    return gaps;
+  }
 }
 
 class SalonController extends StateNotifier<SalonDataState> {
@@ -302,11 +378,13 @@ final selectedDateProvider = StateProvider<DateTime>((ref) {
 });
 
 final agendaViewModeProvider =
-    StateProvider<AgendaViewMode>((ref) => AgendaViewMode.day);
+    StateProvider<AgendaViewMode>((ref) => AgendaViewMode.matrix);
 
 final phoneAgendaStyleProvider =
-    StateProvider<PhoneAgendaStyle>((ref) => PhoneAgendaStyle.timeline);
+    StateProvider<PhoneAgendaStyle>((ref) => PhoneAgendaStyle.list);
 
 final selectedWorkerFilterProvider = StateProvider<String?>((ref) => null);
 
 final selectedAppointmentIdProvider = StateProvider<String?>((ref) => null);
+
+final quickPadDraftProvider = StateProvider<QuickPadDraft?>((ref) => null);

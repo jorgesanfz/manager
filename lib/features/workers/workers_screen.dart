@@ -96,14 +96,14 @@ class _WorkersScreenState extends ConsumerState<WorkersScreen> {
                             ? w.color.withValues(alpha: 0.12)
                             : scheme.surface,
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(18),
+                          borderRadius: BorderRadius.circular(4),
                           side: BorderSide(
                             color: isSelected ? w.color : scheme.outlineVariant,
-                            width: isSelected ? 1.6 : 1,
+                            width: isSelected ? 2 : 1.5,
                           ),
                         ),
                         child: InkWell(
-                          borderRadius: BorderRadius.circular(18),
+                          borderRadius: BorderRadius.circular(4),
                           onTap: () {
                             if (isTablet) {
                               setState(() => _selectedWorkerId = w.id);
